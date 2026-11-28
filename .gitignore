@@ -12,6 +12,7 @@ dist-ssr/
 src-tauri/target/
 src-tauri/WixTools/
 target/
+v140-target/
 **/*.rs.bk
 
 # Vite / logs

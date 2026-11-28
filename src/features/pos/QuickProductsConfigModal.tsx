@@ -170,7 +170,7 @@ export function QuickProductsConfigModal(): ReactElement | null {
                   }}
                   className={`rounded-md px-2 py-1 text-xs font-bold outline-none focus-visible:ring-2 focus-visible:ring-primary-600/50 ${
                     pendingSlot === index
-                      ? "bg-amber-500 text-white"
+                      ? "bg-amber-500 text-slate-950"
                       : "bg-slate-200 text-slate-700 hover:bg-slate-300 dark:bg-slate-700 dark:text-slate-200"
                   }`}
                 >

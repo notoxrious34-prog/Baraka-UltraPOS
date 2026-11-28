@@ -26,7 +26,18 @@ export function SandboxBannerView({
       role="alert"
       className="flex shrink-0 items-center justify-center gap-2 bg-amber-400 px-3 py-1.5 text-center text-xs font-black text-slate-950 dark:bg-amber-500"
     >
-      <span aria-hidden="true">⚠</span>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 20 20"
+        fill="currentColor"
+        className="h-3.5 w-3.5 shrink-0"
+      >
+        <path
+          fillRule="evenodd"
+          d="M10 2a1 1 0 0 1 .868.497l7 13A1 1 0 0 1 17 17H3a1 1 0 0 1-.868-1.503l7-13A1 1 0 0 1 10 2Zm0 5.5a.9.9 0 0 0-.9.9v3.2a.9.9 0 1 0 1.8 0V8.4a.9.9 0 0 0-.9-.9Zm0 7.5a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z"
+          clipRule="evenodd"
+        />
+      </svg>
       <span>
         {t(locale, "app.sandboxBanner")} · <bdi dir="ltr">{terminalId}</bdi>
       </span>

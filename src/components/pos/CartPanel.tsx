@@ -105,7 +105,7 @@ export function CartPanel(): ReactElement {
           }}
           disabled={lineCount === 0}
           title={t(locale, "prep.title")}
-          className="shrink-0 rounded-lg bg-amber-500 px-2 py-2 text-xs font-black text-white hover:bg-amber-600 disabled:opacity-40 dark:bg-amber-600 dark:hover:bg-amber-500"
+          className="shrink-0 rounded-lg bg-amber-500 px-2 py-2 text-xs font-black text-slate-950 hover:bg-amber-600 disabled:opacity-40 dark:bg-amber-600 dark:hover:bg-amber-500"
         >
           {t(locale, "prep.title")}
         </button>

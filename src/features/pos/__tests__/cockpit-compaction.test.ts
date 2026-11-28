@@ -79,6 +79,10 @@ describe("empty-cart operator HUD", () => {
     expect(t("fr-DZ", "cart.hintCheckout")).toBe("Encaisser");
     expect(t("ar-DZ", "cart.hintSearch")).toBe("بحث");
     expect(t("ar-DZ", "cart.hintCheckout")).toBe("الدفع");
+    expect(t("fr-DZ", "cart.emptyCta")).toBe("Ajouter un produit");
+    expect(t("ar-DZ", "cart.emptyCta")).toBe("أضف منتجًا");
     expect(I18N).toContain('"cart.emptyHint"');
+    expect(I18N).toContain('"cart.emptyCta"');
+    expect(CART).toContain('"cart.emptyCta"');
   });
 });

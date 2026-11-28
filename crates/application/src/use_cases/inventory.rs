@@ -215,6 +215,56 @@ where
     }
 }
 
+/// Bulk stock-level read for one depot (E1-perf: the export screen).
+/// Hard cap keeps the single `SELECT ... IN` bounded; missing rows are
+/// zero-filled so the wire matches single-read semantics exactly.
+pub struct GetStockLevelsUseCase<'a, S>
+where
+    S: ?Sized,
+{
+    stock: &'a S,
+}
+
+/// Maximum product ids per bulk read (export caps at 1000; headroom x2).
+pub const BULK_STOCK_READ_CAP: usize = 2_000;
+
+impl<'a, S> GetStockLevelsUseCase<'a, S>
+where
+    S: StockRepository + ?Sized,
+{
+    /// Wire the use case to its port.
+    pub fn new(stock: &'a S) -> Self {
+        Self { stock }
+    }
+
+    /// Levels in base micros, one entry per requested id (0 when absent).
+    pub fn execute(
+        &self,
+        _session: &SessionContext,
+        product_ids: Vec<baraka_domain::catalog::ProductId>,
+        warehouse_id: WarehouseId,
+    ) -> Result<Vec<(baraka_domain::catalog::ProductId, i64)>, ApplicationError> {
+        if product_ids.len() > BULK_STOCK_READ_CAP {
+            return Err(ApplicationError::Validation(
+                DomainError::InvalidCanonicalString(
+                    "too many product ids for bulk stock read".to_string(),
+                ),
+            ));
+        }
+        let mut known = std::collections::HashMap::with_capacity(product_ids.len());
+        for (id, qty) in self.stock.get_stock_levels(&product_ids, warehouse_id)? {
+            known.insert(id, qty);
+        }
+        Ok(product_ids
+            .into_iter()
+            .map(|id| {
+                let qty = known.get(&id).copied().unwrap_or(0);
+                (id, qty)
+            })
+            .collect())
+    }
+}
+
 /// Manual stock correction (GERANT/ADMIN; negative path needs override).
 pub struct AdjustStockUseCase<'a, S>
 where

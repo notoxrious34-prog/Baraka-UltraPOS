@@ -75,6 +75,35 @@ pub struct GetStockLevelResponseDto {
     pub quantity_base_micro: String,
 }
 
+/// Bulk stock-level read request (E1-perf: one round-trip for the export).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GetStockLevelsRequestDto {
+    /// Authorizing session token.
+    pub session_token: String,
+    /// Warehouse id (UUID string).
+    pub warehouse_id: String,
+    /// Product ids (UUID strings; capped server-side).
+    pub product_ids: Vec<String>,
+}
+
+/// One bulk level entry.
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct StockLevelEntryDto {
+    /// Product id (UUID string).
+    pub product_id: String,
+    /// On-hand quantity in base micros.
+    pub quantity_base_micro: String,
+}
+
+/// Bulk stock-level view (zero-filled per requested id).
+#[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
+pub struct GetStockLevelsResponseDto {
+    /// Warehouse id (UUID string).
+    pub warehouse_id: String,
+    /// One entry per requested product id, request order preserved.
+    pub levels: Vec<StockLevelEntryDto>,
+}
+
 /// Manual stock correction request.
 #[derive(Debug, Clone, PartialEq, Eq, Serialize, Deserialize)]
 pub struct AdjustStockRequestDto {

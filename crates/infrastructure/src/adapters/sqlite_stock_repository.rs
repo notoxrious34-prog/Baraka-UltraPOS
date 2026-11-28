@@ -338,6 +338,46 @@ impl StockRepository for SqliteStockRepository {
             .map(|level| level.unwrap_or(0))
     }
 
+    fn get_stock_levels(
+        &self,
+        product_ids: &[ProductId],
+        warehouse_id: WarehouseId,
+    ) -> Result<Vec<(ProductId, i64)>, ApplicationError> {
+        if product_ids.is_empty() {
+            return Ok(Vec::new());
+        }
+        let guard = self.lock()?;
+        let placeholders = product_ids
+            .iter()
+            .map(|_| "?")
+            .collect::<Vec<_>>()
+            .join(",");
+        let sql = format!(
+            "SELECT product_id, quantity_base_micro FROM stock_levels \
+             WHERE warehouse_id = ?1 AND product_id IN ({placeholders})"
+        );
+        let warehouse_text = warehouse_id.to_string();
+        let id_texts: Vec<String> = product_ids.iter().map(|id| id.to_string()).collect();
+        let mut stmt = guard.prepare(&sql).map_err(|_| store_failure())?;
+        let rows = stmt
+            .query_map(
+                rusqlite::params_from_iter(std::iter::once(&warehouse_text).chain(id_texts.iter())),
+                |row| {
+                    let id_text: String = row.get(0)?;
+                    let qty: i64 = row.get(1)?;
+                    Ok((id_text, qty))
+                },
+            )
+            .map_err(|_| store_failure())?;
+        let mut out = Vec::new();
+        for row in rows {
+            let (id_text, qty) = row.map_err(|_| store_failure())?;
+            let id = ProductId::from(Uuid::parse_str(&id_text).map_err(|_| store_failure())?);
+            out.push((id, qty));
+        }
+        Ok(out)
+    }
+
     fn upsert_stock_level_with_delta(
         &self,
         product_id: ProductId,

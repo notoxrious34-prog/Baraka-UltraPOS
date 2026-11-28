@@ -104,7 +104,7 @@ describe("ProductCreateModal warehouse selector (source contract)", () => {
     expect(MODAL_SRC).toContain("cat.depotSelect");
     expect(MODAL_SRC).toContain("value={depotId ??");
     expect(MODAL_SRC).toContain("setDepotId(event.target.value");
-    expect(MODAL_SRC).toContain("${depot.name} (${depot.code})");
+    expect(MODAL_SRC).toContain("displayWarehouseName(depot.code, depot.name, locale)");
     expect(MODAL_SRC).toContain("depots.map((depot)");
   });
 

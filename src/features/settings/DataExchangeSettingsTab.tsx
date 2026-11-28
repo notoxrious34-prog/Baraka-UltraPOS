@@ -8,7 +8,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { t } from "@/lib/i18n";
 import type { Category, CatalogProduct, Locale } from "@/types/pos";
 import {
-  ipcGetStock,
+  ipcGetStockLevels,
   ipcListCategories,
   ipcSearchCatalog,
   listWarehouses,
@@ -77,20 +77,17 @@ export function DataExchangeSettingsTab({
         const depotCode = depots.find((entry) => entry.id === depot)?.code ?? null;
         const levels: Record<string, string> = {};
         if (depot !== null) {
-          const entries = await Promise.all(
-            rows.map(async (product) => {
-              try {
-                const level = await ipcGetStock(sessionToken, product.product_id, depot);
-                return [product.product_id, level] as const;
-              } catch {
-                return null;
-              }
-            }),
-          );
-          for (const entry of entries) {
-            if (entry !== null) {
-              levels[entry[0]] = entry[1];
+          try {
+            const bulk = await ipcGetStockLevels(
+              sessionToken,
+              rows.map((product) => product.product_id),
+              depot,
+            );
+            for (const [productId, quantity] of Object.entries(bulk)) {
+              levels[productId] = quantity;
             }
+          } catch {
+            // Best effort: the export still ships without levels.
           }
         }
         const stamp = new Date().toISOString().slice(0, 10);
@@ -124,12 +121,17 @@ export function DataExchangeSettingsTab({
       | "settings.exchangeImportCopy"
       | "settings.exchangeExportCopy"
       | "settings.exchangeTemplateCopy";
+    actionKey:
+      | "settings.exchangeImportAction"
+      | "settings.exchangeExportAction"
+      | "settings.exchangeTemplateAction";
     action: () => void;
     busyLabel?: boolean;
   }> = [
     {
       titleKey: "settings.exchangeImport",
       copyKey: "settings.exchangeImportCopy",
+      actionKey: "settings.exchangeImportAction",
       action: () => {
         setImportOpen(true);
       },
@@ -137,12 +139,14 @@ export function DataExchangeSettingsTab({
     {
       titleKey: "settings.exchangeExport",
       copyKey: "settings.exchangeExportCopy",
+      actionKey: "settings.exchangeExportAction",
       action: runExport,
       busyLabel: true,
     },
     {
       titleKey: "settings.exchangeTemplate",
       copyKey: "settings.exchangeTemplateCopy",
+      actionKey: "settings.exchangeTemplateAction",
       action: runTemplate,
     },
   ];
@@ -167,7 +171,7 @@ export function DataExchangeSettingsTab({
             >
               {card.busyLabel === true && busy
                 ? t(locale, "settings.saving")
-                : t(locale, "pack.start")}
+                : t(locale, card.actionKey)}
             </button>
           </div>
         ))}

@@ -10,6 +10,7 @@ import { useThemeStore } from "@/stores/theme-store";
 import { useSessionStore } from "@/stores/session-store";
 import { useCartStore } from "@/stores/cart-store";
 import { t } from "@/lib/i18n";
+import { displayWarehouseName } from "@/lib/warehouses";
 import { searchDocuments } from "@/lib/ipc";
 import { CashSessionIndicator } from "@/components/pos/CashSessionIndicator";
 import { OperationsMenu } from "@/components/pos/OperationsMenu";
@@ -86,7 +87,9 @@ export function Topbar(): ReactElement {
   }, [cartLineCount, activeModal]);
 
   const depotTitle =
-    warehouse !== null ? `${warehouse.code} — ${warehouse.name}` : t(locale, "topbar.noWarehouse");
+    warehouse !== null
+      ? `${warehouse.code} — ${displayWarehouseName(warehouse.code, warehouse.name, locale)}`
+      : t(locale, "topbar.noWarehouse");
 
   return (
     <header className="flex h-10 shrink-0 items-center gap-2 bg-primary-900 px-3 text-white">

@@ -434,7 +434,7 @@ export function CategoryManagePanel({
               </table>
               {categories.length === 0 && (
                 <p className="px-4 py-6 text-center text-sm font-bold opacity-60">
-                  {t(locale, "cat.noProducts")}
+                  {t(locale, "cat.noCategories")}
                 </p>
               )}
             </div>

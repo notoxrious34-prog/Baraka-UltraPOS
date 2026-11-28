@@ -21,6 +21,7 @@ import {
   type WarehouseTransferTab,
 } from "@/stores/warehouse-transfer-store";
 import { t, translateBackendError } from "@/lib/i18n";
+import { displayWarehouseName } from "@/lib/warehouses";
 import { createDebouncedSearchRunner } from "@/lib/debounced-search";
 import { formatQty } from "@/lib/money";
 import { ModalShell } from "@/components/pos/modals/ModalShell";
@@ -392,7 +393,7 @@ export function WarehouseTransferModal(): ReactElement {
       <option value="">—</option>
       {s.warehouses.map((warehouse) => (
         <option key={warehouse.id} value={warehouse.id}>
-          {warehouse.code} — {warehouse.name}
+          {warehouse.code} — {displayWarehouseName(warehouse.code, warehouse.name, locale)}
         </option>
       ))}
     </select>

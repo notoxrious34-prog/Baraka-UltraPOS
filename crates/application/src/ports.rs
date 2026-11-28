@@ -657,6 +657,23 @@ pub trait StockRepository: Send + Sync {
         warehouse_id: WarehouseId,
     ) -> Result<i64, ApplicationError>;
 
+    /// Bulk level read for one depot (E1-perf: the export screen).
+    /// Default loops over `get_stock_level` (correct, N queries);
+    /// SQLite overrides with a single `SELECT ... IN` round-trip.
+    /// Returns only rows that exist; the use case zero-fills the rest.
+    fn get_stock_levels(
+        &self,
+        product_ids: &[ProductId],
+        warehouse_id: WarehouseId,
+    ) -> Result<Vec<(ProductId, i64)>, ApplicationError> {
+        let mut out = Vec::with_capacity(product_ids.len());
+        for product_id in product_ids {
+            let quantity = self.get_stock_level(*product_id, warehouse_id)?;
+            out.push((*product_id, quantity));
+        }
+        Ok(out)
+    }
+
     /// Add a signed delta to a level row, creating it at zero first when
     /// absent. Returns the new quantity.
     fn upsert_stock_level_with_delta(

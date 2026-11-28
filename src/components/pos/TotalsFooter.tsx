@@ -9,7 +9,7 @@ import { isCheckoutPermitted, useCashSessionStore } from "@/stores/cash-session-
 import { isCreditBlocked } from "@/hooks/use-pos-keyboard";
 import { usePosUiStore } from "@/stores/pos-ui-store";
 import { t } from "@/lib/i18n";
-import { maskMoney } from "@/lib/money";
+import { isZeroCentimes, maskMoney } from "@/lib/money";
 import { usePrivacyShieldStore } from "@/stores/privacy-shield-store";
 
 export function TotalsFooter(): ReactElement {
@@ -34,21 +34,25 @@ export function TotalsFooter(): ReactElement {
     <div className="shrink-0 border-t border-slate-200 bg-white px-3 py-2 dark:border-slate-800 dark:bg-slate-900">
       <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
         <span>{t(locale, "totals.subtotal")}</span>
-        <span className="font-mono">{maskMoney(shielded, totals.gross, locale)}</span>
+        <span dir="ltr" className="font-mono">{maskMoney(shielded, totals.gross, locale)}</span>
       </div>
       <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
         <span>{t(locale, "totals.discount")}</span>
-        <span className="font-mono">−{maskMoney(shielded, totals.globalDiscount, locale)}</span>
+        <span dir="ltr" className="font-mono">
+          {isZeroCentimes(totals.globalDiscount)
+            ? maskMoney(shielded, totals.globalDiscount, locale)
+            : `−${maskMoney(shielded, totals.globalDiscount, locale)}`}
+        </span>
       </div>
       <div className="flex items-center justify-between text-xs font-semibold text-ink-muted">
         <span>{t(locale, "totals.tva")}</span>
-        <span className="font-mono">{maskMoney(shielded, "0", locale)}</span>
+        <span dir="ltr" className="font-mono">{maskMoney(shielded, "0", locale)}</span>
       </div>
       <div className="mt-1 flex h-16 items-center justify-between rounded-lg bg-slate-950 px-3">
         <span className="text-sm font-black uppercase tracking-wide text-amber-400">
           {t(locale, "totals.total")}
         </span>
-        <span className="font-mono text-4xl font-black tabular-nums text-amber-400">
+        <span dir="ltr" className="font-mono text-4xl font-black tabular-nums text-amber-400">
           {maskMoney(shielded, totals.net, locale)}
         </span>
       </div>

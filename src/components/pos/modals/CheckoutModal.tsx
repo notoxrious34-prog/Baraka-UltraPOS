@@ -21,7 +21,7 @@ import { usePosUiStore } from "@/stores/pos-ui-store";
 import { usePrivacyShieldStore } from "@/stores/privacy-shield-store";
 import { useSessionStore } from "@/stores/session-store";
 import { t, translateBackendError } from "@/lib/i18n";
-import { addBig, formatMoney, formatQty, parseMoneyToCentimes } from "@/lib/money";
+import { addBig, formatMoney, formatQty, isZeroCentimes, parseMoneyToCentimes } from "@/lib/money";
 import { creditEquationFromDocument } from "@/lib/credit-equation";
 import {
   ipcCheckout,
@@ -694,7 +694,11 @@ export function CheckoutModal(): ReactElement {
           </div>
           <div className="flex justify-between py-0.5">
             <span>{t(locale, "totals.discount")}</span>
-            <span dir="ltr" className="font-mono font-bold">−{fmtBreakdown(preview?.global_discount_centimes)}</span>
+            <span dir="ltr" className="font-mono font-bold">
+              {isZeroCentimes(preview?.global_discount_centimes ?? "0")
+                ? fmtBreakdown(preview?.global_discount_centimes)
+                : `−${fmtBreakdown(preview?.global_discount_centimes)}`}
+            </span>
           </div>
           <div className="flex justify-between py-0.5">
             <span>{t(locale, "totals.tva")}</span>

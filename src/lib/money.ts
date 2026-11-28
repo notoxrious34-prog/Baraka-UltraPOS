@@ -164,3 +164,19 @@ export function maskMoney(
   }
   return formatMoney(centimesStr, locale);
 }
+
+/**
+ * Zero test for canonical centimes strings (V2 fix): true only when the
+ * string parses as integer zero. Never throws and uses no floats —
+ * malformed input returns false (fail-visible) so callers keep the sign.
+ */
+export function isZeroCentimes(centimesStr: string): boolean {
+  if (centimesStr.trim() === "") {
+    return false;
+  }
+  try {
+    return BigInt(centimesStr) === 0n;
+  } catch {
+    return false;
+  }
+}

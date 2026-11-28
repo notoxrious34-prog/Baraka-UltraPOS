@@ -15,6 +15,7 @@ import {
 import { usePosUiStore } from "@/stores/pos-ui-store";
 import { usePrivacyShieldStore } from "@/stores/privacy-shield-store";
 import { useEnsurePriceBreaks } from "@/hooks/use-price-breaks";
+import { focusPosSearch } from "@/hooks/use-pos-keyboard";
 import { t } from "@/lib/i18n";
 import { addBig, formatQty, maskMoney, subBig } from "@/lib/money";
 import { colisageShares, formatColisage } from "@/lib/colisage";
@@ -106,6 +107,13 @@ export function CartTableView({
         <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
           {t(locale, "cart.emptyHint")}
         </p>
+        <button
+          type="button"
+          onClick={focusPosSearch}
+          className="mt-1 rounded-lg bg-slate-950 px-4 py-2 text-sm font-black text-amber-400 dark:bg-amber-400 dark:text-slate-950"
+        >
+          {t(locale, "cart.emptyCta")}
+        </button>
         <div className="flex items-center gap-1.5 pt-1">
           <span className="rounded-md bg-slate-100 px-2 py-1 font-mono text-[11px] font-bold text-slate-500 dark:bg-slate-800 dark:text-slate-400">
             [F1] {t(locale, "cart.hintSearch")}

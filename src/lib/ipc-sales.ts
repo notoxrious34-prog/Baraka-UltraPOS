@@ -29,6 +29,34 @@ export async function ipcGetStock(
   return wire.quantity_base_micro;
 }
 
+/** Bulk stock-level read: one `stock_levels_bulk` round-trip (E1-perf).
+ * Returns product_id -> quantity_base_micro, zero-filled per requested id. */
+export async function ipcGetStockLevels(
+  sessionToken: string,
+  productIds: string[],
+  warehouseId: string,
+): Promise<Record<string, string>> {
+  interface BulkWire {
+    warehouse_id: string;
+    levels: Array<{ product_id: string; quantity_base_micro: string }>;
+  }
+  if (productIds.length === 0) {
+    return {};
+  }
+  const wire = await call<BulkWire>("stock_levels_bulk", {
+    request: {
+      session_token: sessionToken,
+      warehouse_id: warehouseId,
+      product_ids: productIds,
+    },
+  });
+  const out: Record<string, string> = {};
+  for (const entry of wire.levels) {
+    out[entry.product_id] = entry.quantity_base_micro;
+  }
+  return out;
+}
+
 /** Manual stock correction payload (mirrors AdjustStockRequestDto). */
 export interface StockAdjustPayload {
   session_token: string;

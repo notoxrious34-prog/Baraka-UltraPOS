@@ -49,12 +49,19 @@ const IDLE_PILL =
 export function CategoryPillStrip(props: CategoryPillStripProps): ReactElement {
   const { locale, categories, selectedCategoryId } = props;
   const active = categories.filter((category) => category.is_active);
+  // V13: scrollbars are hidden by design, so an inline-end fade advertises
+  // horizontal overflow. Direction-aware (`end-0` + locale gradient).
+  const fadeClass =
+    locale === "ar-DZ"
+      ? "bg-gradient-to-r from-white to-transparent dark:from-slate-950 dark:to-transparent"
+      : "bg-gradient-to-l from-white to-transparent dark:from-slate-950 dark:to-transparent";
   return (
-    <div
-      className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
-      role="group"
-      aria-label={t(locale, "cat.categoryLabel")}
-    >
+    <div className="relative shrink-0">
+      <div
+        className="flex shrink-0 items-center gap-2 overflow-x-auto pb-1 pe-8 [-ms-overflow-style:none] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+        role="group"
+        aria-label={t(locale, "cat.categoryLabel")}
+      >
       <button
         type="button"
         onClick={() => {
@@ -98,10 +105,14 @@ export function CategoryPillStrip(props: CategoryPillStripProps): ReactElement {
           onClick={props.onManageCategories}
           className="shrink-0 rounded-full border border-dashed border-slate-300 px-3 py-1.5 text-xs font-black text-slate-500 hover:bg-slate-100 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-slate-800"
         >
-          {"⚙ "}
           {t(locale, "cat.manageCta")}
         </button>
       )}
+      </div>
+      <div
+        aria-hidden="true"
+        className={`pointer-events-none absolute inset-y-0 end-0 w-8 ${fadeClass}`}
+      />
     </div>
   );
 }

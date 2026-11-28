@@ -18,12 +18,16 @@ import type { DocType } from "@/types/pos";
 
 const SEARCH_INPUT_ID = "pos-search-input";
 
-function focusSearch(): void {
+export function focusPosSearch(): void {
   const element = document.getElementById(SEARCH_INPUT_ID);
   if (element instanceof HTMLInputElement) {
     element.focus();
     element.select();
   }
+}
+
+function focusSearch(): void {
+  focusPosSearch();
 }
 
 function isTextInput(target: EventTarget | null): boolean {

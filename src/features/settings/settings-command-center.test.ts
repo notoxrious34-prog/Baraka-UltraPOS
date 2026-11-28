@@ -81,6 +81,11 @@ describe("relocated panels", () => {
     expect(EXCHANGE_TAB_SRC).toContain('"settings.exchangeImport"');
     expect(EXCHANGE_TAB_SRC).toContain('"settings.exchangeExport"');
     expect(EXCHANGE_TAB_SRC).toContain('"settings.exchangeTemplate"');
+    expect(EXCHANGE_TAB_SRC).toContain('"settings.exchangeImportAction"');
+    expect(EXCHANGE_TAB_SRC).toContain('"settings.exchangeExportAction"');
+    expect(EXCHANGE_TAB_SRC).toContain('"settings.exchangeTemplateAction"');
+    expect(EXCHANGE_TAB_SRC).toContain("ipcGetStockLevels");
+    expect(EXCHANGE_TAB_SRC).not.toContain("Promise.all(");
   });
 });
 

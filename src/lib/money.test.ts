@@ -5,7 +5,7 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { parseMoneyToCentimes, parseQtyToMicro } from "@/lib/money";
+import { isZeroCentimes, parseMoneyToCentimes, parseQtyToMicro } from "@/lib/money";
 
 describe("parseMoneyToCentimes", () => {
   it("converts plain integers to centimes", () => {
@@ -60,5 +60,24 @@ describe("parseQtyToMicro", () => {
   it("rejects empty and non-numeric input", () => {
     expect(() => parseQtyToMicro("")).toThrow();
     expect(() => parseQtyToMicro("box")).toThrow();
+  });
+});
+
+describe("isZeroCentimes", () => {
+  it("detects canonical and padded zero without floats", () => {
+    expect(isZeroCentimes("0")).toBe(true);
+    expect(isZeroCentimes("00")).toBe(true);
+    expect(isZeroCentimes("000")).toBe(true);
+  });
+
+  it("detects non-zero centimes strings", () => {
+    expect(isZeroCentimes("1")).toBe(false);
+    expect(isZeroCentimes("600")).toBe(false);
+    expect(isZeroCentimes("54286")).toBe(false);
+  });
+
+  it("treats malformed input as non-zero (fail-visible, never throws)", () => {
+    expect(isZeroCentimes("")).toBe(false);
+    expect(isZeroCentimes("abc")).toBe(false);
   });
 });

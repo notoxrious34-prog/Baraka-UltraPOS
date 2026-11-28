@@ -271,6 +271,7 @@ pub fn run() {
             baraka_commands::ipc::warehouses_delete,
             baraka_commands::ipc::warehouses_stock_presence,
             baraka_commands::ipc::stock_get,
+            baraka_commands::ipc::stock_levels_bulk,
             baraka_commands::ipc::stock_adjust,
             baraka_commands::ipc::stock_transfer,
             baraka_commands::ipc::sales_checkout,

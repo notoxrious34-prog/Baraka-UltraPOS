@@ -13,6 +13,7 @@
 
 import { useEffect, useRef, useState, type ReactElement } from "react";
 import { t, translateBackendError, type I18nKey } from "@/lib/i18n";
+import { displayWarehouseName } from "@/lib/warehouses";
 import type { Category, Locale } from "@/types/pos";
 import type { CatalogProduct } from "@/types/pos";
 import { usePosUiStore } from "@/stores/pos-ui-store";
@@ -771,7 +772,7 @@ export function ProductCreateModal({
               >
                 {depots.map((depot) => (
                   <option key={depot.id} value={depot.id}>
-                    {`${depot.name} (${depot.code})`}
+                    {`${displayWarehouseName(depot.code, depot.name, locale)} (${depot.code})`}
                   </option>
                 ))}
               </select>

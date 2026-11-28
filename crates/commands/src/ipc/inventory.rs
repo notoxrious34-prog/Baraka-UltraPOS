@@ -6,8 +6,8 @@ use baraka_application::errors::ApplicationError;
 use baraka_application::use_cases::deletion::{DeleteWarehouseUseCase, UpdateWarehouseUseCase};
 use baraka_application::use_cases::inventory::{
     AdjustStockInput, AdjustStockUseCase, CreateWarehouseUseCase, GetStockLevelUseCase,
-    ListWarehousesUseCase, StockDirection, TransferStockInput, TransferStockUseCase,
-    WarehouseStockPresenceUseCase,
+    GetStockLevelsUseCase, ListWarehousesUseCase, StockDirection, TransferStockInput,
+    TransferStockUseCase, WarehouseStockPresenceUseCase,
 };
 use baraka_domain::catalog::{ProductId, UnitId};
 use baraka_domain::errors::DomainError;
@@ -16,7 +16,8 @@ use baraka_domain::inventory::WarehouseId;
 use crate::dto::{
     AdjustStockRequestDto, AdjustStockResponseDto, CreateWarehouseRequestDto,
     DeleteEntityRequestDto, DeleteEntityResultDto, GetStockLevelRequestDto,
-    GetStockLevelResponseDto, ListWarehousesResponseDto, TransferStockRequestDto,
+    GetStockLevelResponseDto, GetStockLevelsRequestDto, GetStockLevelsResponseDto,
+    ListWarehousesResponseDto, StockLevelEntryDto, TransferStockRequestDto,
     TransferStockResponseDto, UpdateWarehouseRequestDto, WarehouseDto, WarehouseStockPresenceDto,
     WarehouseStockPresenceResponseDto,
 };
@@ -173,6 +174,40 @@ pub fn stock_get(
         warehouse_id: warehouse_id.to_string(),
         base_unit_id,
         quantity_base_micro: quantity.to_string(),
+    })
+}
+
+/// `stock_levels_bulk` command: one round-trip level read for the export
+/// screen (E1-perf). Zero-filled per requested id, request order preserved.
+#[tauri::command(rename_all = "snake_case")]
+pub fn stock_levels_bulk(
+    state: tauri::State<'_, AppState>,
+    request: GetStockLevelsRequestDto,
+) -> Result<GetStockLevelsResponseDto, String> {
+    let session = require_session(&state, &request.session_token)?;
+    let warehouse_id = parse_wire_id(&request.warehouse_id, "warehouse_id")
+        .map(WarehouseId::from)
+        .map_err(|error| error_code(&error))?;
+    let mut product_ids = Vec::with_capacity(request.product_ids.len());
+    for raw in &request.product_ids {
+        product_ids.push(
+            parse_wire_id(raw, "product_id")
+                .map(ProductId::from)
+                .map_err(|error| error_code(&error))?,
+        );
+    }
+    let levels = GetStockLevelsUseCase::new(state.stock.as_ref())
+        .execute(&session, product_ids, warehouse_id)
+        .map_err(|error| error_code(&error))?;
+    Ok(GetStockLevelsResponseDto {
+        warehouse_id: warehouse_id.to_string(),
+        levels: levels
+            .into_iter()
+            .map(|(product_id, quantity)| StockLevelEntryDto {
+                product_id: product_id.to_string(),
+                quantity_base_micro: quantity.to_string(),
+            })
+            .collect(),
     })
 }
 

@@ -20,6 +20,7 @@ import {
   type StockAdjustReason,
 } from "@/stores/stock-adjust-modal-store";
 import { t, translateBackendError } from "@/lib/i18n";
+import { displayWarehouseName } from "@/lib/warehouses";
 import { formatQty } from "@/lib/money";
 import { ipcGetStock } from "@/lib/ipc";
 import { ModalShell } from "@/components/pos/modals/ModalShell";
@@ -301,7 +302,7 @@ export function StockAdjustModal(): ReactElement {
                 <option value="">{t(locale, "stockAdjust.selectWarehouse")}</option>
                 {s.warehouses.map((warehouse) => (
                   <option key={warehouse.id} value={warehouse.id}>
-                    {warehouse.code} — {warehouse.name}
+                    {warehouse.code} — {displayWarehouseName(warehouse.code, warehouse.name, locale)}
                   </option>
                 ))}
               </select>

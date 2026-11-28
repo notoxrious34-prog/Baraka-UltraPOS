@@ -490,6 +490,8 @@ describe("hub i18n keys", () => {
     expect(t("ar-DZ", "cat.outOfStock")).toBe("نفاد");
     expect(t("fr-DZ", "cat.noProducts")).toBe("Aucun produit trouvé");
     expect(t("ar-DZ", "cat.noProducts")).toBe("لا توجد منتجات");
+    expect(t("fr-DZ", "cat.noCategories")).toBe("Aucune catégorie");
+    expect(t("ar-DZ", "cat.noCategories")).toBe("لا توجد أقسام");
     expect(t("fr-DZ", "cat.colMargin")).toBe("Marge");
     expect(t("ar-DZ", "cat.colMargin")).toBe("الهامش");
     expect(t("fr-DZ", "cat.stockInitial")).toBe("Stock initial");

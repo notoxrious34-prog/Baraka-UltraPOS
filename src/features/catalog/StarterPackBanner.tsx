@@ -9,6 +9,7 @@
 
 import { useMemo, useRef, useState, type ReactElement } from "react";
 import { t } from "@/lib/i18n";
+import { displayWarehouseName } from "@/lib/warehouses";
 import type { Locale } from "@/types/pos";
 import type { CatalogProduct } from "@/types/pos";
 import type { WarehouseItem } from "@/lib/ipc";
@@ -213,7 +214,7 @@ export function StarterPackBanner(props: StarterPackBannerProps): ReactElement {
               >
                 {activeWarehouses.map((warehouse) => (
                   <option key={warehouse.id} value={warehouse.id}>
-                    {warehouse.code} · {warehouse.name}
+                    {warehouse.code} · {displayWarehouseName(warehouse.code, warehouse.name, locale)}
                   </option>
                 ))}
               </select>

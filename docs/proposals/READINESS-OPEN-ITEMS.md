@@ -1,11 +1,15 @@
-# Readiness open items — decision briefing (no code until approval)
+# Readiness open items — decision briefing (updated 2026-11-28, TASK-DOC-049)
 
-Three roadmap items cannot be executed without owner directives. For each:
-what the repo already contains (grounded), the candidate reading, and the
-single question that unblocks a Bicameral TASK-* spec. **No implementation
-until the owner answers.**
+Two of three items below are **RESOLVED by owner decision 2026-11-24** (implemented
+`73495ae` + `c46bf81`); the companion item stays OPEN. This file is kept as the
+resolution record — the blocking questions no longer apply to items 1–2.
 
-## 1. Idle fiscal seam (`XS`)
+## 1. Idle fiscal seam (`XS`) — RESOLVED (`73495ae`, owner decision 2026-11-24)
+
+**Resolution:** fiscal year is pinned to the cart-opening moment
+(`crates/commands/src/ipc/sales.rs:37` — "Parse the cart-opened moment (XS fiscal-year pin)";
+`crates/application/src/use_cases/sales.rs` + `sqlite_checkout_repository.rs` carry the
+cart-opened year into the atomic checkout).
 
 **In the repo:** `timbre_centimes` is a first-class money field on finalized
 documents (`crates/domain/src/sales/document.rs:239`); `timbre_enabled` and
@@ -20,7 +24,7 @@ creation moment or the finalization moment?
 finalized ticket take the new year's sequence + stamp (finalization
 moment), or the old year's (cart creation)?
 
-## 2. `BRK-124` counter sync
+## 2. `BRK-124` counter sync — RESOLVED (`c46bf81`, owner decision 2026-11-24)
 
 **In the repo:** gapless per-type-per-year sequences in
 `document_sequences` via `allocate_in_tx`
@@ -35,6 +39,11 @@ resync action.
 inside the restore path) or an admin repair screen — or something else
 entirely?
 
+**Resolution:** shipped as two-till USB sync v1 (`c46bf81`): `BARAKA-SYNC-1`
+JSONL package + `sync_outbox` (migration `0026`) + `sync_export_package` /
+`sync_import_package` + `SyncSection` in the backups tab (FR/AR, v1 scope
+notice); atomic fail-closed import, importer-wins stock with radar warnings.
+
 ## 3. Owner reading companion (dual-mode, LAN-only)
 
 **In the repo:** no companion app, no LAN server, no sync protocol. The
@@ -42,8 +51,8 @@ desktop is offline-first with a single SQLite file; the updater endpoint
 is the only network surface.
 **Candidate reading:** a read-only phone/tablet view (today's sales, cash
 position, alerts) served over the shop LAN by an opt-in read-only HTTP
-endpoint on the till, plus a static-export mode (PDF/WhatsApp assortment
-already exists via DSN-117).
+endpoint on the till, plus a static-export mode (generic catalog export exists;
+`DSN-117` WhatsApp/PDF assortment itself is NOT implemented — see ROADMAP Wave 5).
 **Question for owner:** phone app on the same Wi-Fi (needs a new LAN
 surface + auth story), or static PDF/WhatsApp exports only (no new
 surface)? The first is a project of its own; the second is days.

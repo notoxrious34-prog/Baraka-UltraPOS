@@ -6,6 +6,7 @@
 **ID discipline (verified 2026-11-12 from `git log`):** max in history
 `BRK-107`, `DSN-102`, `AUD-058`, `REL-062`, `DOC-047`, `PRT-05` — every ID below
 is above-max and collision-free. No `BRK-108+` / `DSN-103+` exists.
+Update 2026-11-28 (TASK-DOC-049): max now `BRK-131`, `DSN-115`, `AUD-062`, `REL-063`, `DOC-048`, `PRT-06`; all IDs used since remain collision-free.
 **Laws:** additive migrations `0020+` with scratch-DB retention proof (Pillar 4);
 no floats; atomic sale untouched; Gates G1–G7 per wave; innovation section
 (Pillar 2) mandatory at every wave boundary.
@@ -50,22 +51,22 @@ no floats; atomic sale untouched; Gates G1–G7 per wave; innovation section
 
 ## WAVE 4 — Matrix Engine & Série Builder (`ADR-127` binding order)
 **Goal:** order 200 variants as fast as one barcode scan.
-- `TASK-BRK-114` — Variant-matrix engine (`Parent Model × Size × Color/Finish`, migration `0024+`): 1-click variant/SKU/barcode generation, per-variant stock, atomic multi-line deduction. **IN PROGRESS (first unit).**
-- `TASK-BRK-115` — Assorted *Série* builder on `product_kit_items` (with component-availability precheck).
-- `TASK-DSN-108` — Rapid 2D grid order entry in POS (keyboard-first, FR/AR) **+ `DSN-115` bargaining-floor guard alongside** (silent signal, `PIN Gérant` unlock).
-- `TASK-BRK-126` — Priceless warehouse prep sheet (*Bon de Préparation*: cart → Colisage-exploded checklist, zero prices).
-- `TASK-DSN-109` — Purchases matrix receiving + *Série* composer **with supplier price-deviation alert** (last price + 90-day average, proposal 7).
-- `TASK-BRK-127` — Payment behavior indicator + standalone `Versement Seul` receipt (frozen four-term equation).
-- `TASK-BRK-125` — Atomic size/color exchange engine (*Échange Express*, `0 DZD` at equal historic price).
-- `TASK-AUD-060` — Matrix/kit atomicity + FTS5-recall audit **with the `G3+` perf gate** (10k SKUs / 1M movements).
+- `TASK-BRK-114` — Variant-matrix engine (`Parent Model × Size × Color/Finish`, migration `0024+`): 1-click variant/SKU/barcode generation, per-variant stock, atomic multi-line deduction. **DONE (`df29375`, `ADR-127`).**
+- `TASK-BRK-115` — Assorted *Série* builder on `product_kit_items` (with component-availability precheck). **DONE (`eabcd8b`, `ADR-127`).**
+- `TASK-DSN-108` — Rapid 2D grid order entry in POS (keyboard-first, FR/AR) **+ `DSN-115` bargaining-floor guard alongside** (silent signal, `PIN Gérant` unlock). **DONE (`27e6554`, `6fee252`).**
+- `TASK-BRK-126` — Priceless warehouse prep sheet (*Bon de Préparation*: cart → Colisage-exploded checklist, zero prices). **DONE (`5b51553`).**
+- `TASK-DSN-109` — Purchases matrix receiving + *Série* composer **with supplier price-deviation alert** (last price + 90-day average, proposal 7). **DONE (`35c84f4`).**
+- `TASK-BRK-127` — Payment behavior indicator + standalone `Versement Seul` receipt (frozen four-term equation). **DONE (`c55cd71`).**
+- `TASK-BRK-125` — Atomic size/color exchange engine (*Échange Express*, `0 DZD` at equal historic price). **DONE (`5c304a0`).**
+- `TASK-AUD-060` — Matrix/kit atomicity + FTS5-recall audit **with the `G3+` perf gate** (10k SKUs / 1M movements). **DONE conditional-green (`8776c04`); F-1 fixed by covering index (`31bb994`, `BRK-129`, migration `0025`).**
 
 ## WAVE 5 — Commercial Intelligence (starts immediately after Wave 4 closes)
 **Goal:** the system warns before the shelf (or the ledger) bleeds.
-- `TASK-BRK-116` — Signals engine (`Rupture de Série`/broken size-run alerts, seasonality & dead-stock radar, model profitability, credit-aging buckets) with **per-profile thresholds** (textile vs hardware).
-- `TASK-DSN-110` — Intelligence cockpit (alerts + radar + aging, FR/AR, dark-ready).
-- `TASK-DSN-117` — Offline available-assortment catalog for WhatsApp/PDF (live sizes/colors + *Série* fill, price mode wholesale/super-gros/none).
-- `TASK-REL-063` — v2.0 release bundle (G8) with trial-installer evidence chain, **preceded by the readiness wave**: `BRK-128` dual USB backup on cash close (+48h alert) ✓ `936128e`, training Sandbox ✓ `2386ac9` (+runbook `docs/operations/training-sandbox.md`, live banner proof `brk131-sandbox-banner.png`), local `.sig` signing + one-click updater (runbook `docs/operations/local-signing.md`; key ceremony by owner) — open: idle fiscal seam (`XS`, needs spec).
-- After Wave 5: `BRK-124` counter sync (schema already covers matrix/série tables); owner reading companion (dual-mode, LAN-only); scanner stocktake; `PRT-06` field session whenever hardware lands.
+- `TASK-BRK-116` — Signals engine (`Rupture de Série`/broken size-run alerts, seasonality & dead-stock radar, model profitability, credit-aging buckets) with **per-profile thresholds** (textile vs hardware). **DONE (`1a58f5c`).**
+- `TASK-DSN-110` — Intelligence cockpit (alerts + radar + aging, FR/AR, dark-ready). **DONE (`70de59c`).**
+- `TASK-DSN-117` — Offline available-assortment catalog for WhatsApp/PDF (live sizes/colors + *Série* fill, price mode wholesale/super-gros/none). **OPEN — not implemented (no DSN-117 tag in tree; only generic catalog export exists).**
+- `TASK-REL-063` — v2.0 release bundle (G8) with trial-installer evidence chain, **preceded by the readiness wave**: `BRK-128` dual USB backup on cash close (+48h alert) ✓ `936128e`, training Sandbox ✓ `2386ac9` (+runbook `docs/operations/training-sandbox.md`, live banner proof `brk131-sandbox-banner.png`), local `.sig` signing + one-click updater (runbook `docs/operations/local-signing.md`; key ceremony by owner) — **DONE except trial-installer evidence chain**; idle fiscal seam (`XS`) **DONE (`73495ae`: fiscal year pinned to cart opening)**.
+- Wave 5 wave-order note (updated 2026-11-28, TASK-DOC-049): `BRK-124` counter sync **DONE (`c46bf81`, migration `0026`, `ADR-123` ACCEPTED)** — no longer "after Wave 5"; owner reading companion (dual-mode, LAN-only); scanner stocktake; `PRT-06` field session whenever hardware lands.
 
 ---
 

@@ -115,7 +115,7 @@ export function Topbar(): ReactElement {
               .filter((candidate) => candidate.isActive)
               .map((candidate) => (
                 <option key={candidate.id} value={candidate.id} className="text-slate-900">
-                  {candidate.code} — {candidate.name}
+                  {candidate.code} — {displayWarehouseName(candidate.code, candidate.name, locale)}
                 </option>
               ))}
           </select>

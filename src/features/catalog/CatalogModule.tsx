@@ -19,6 +19,7 @@ import { ipcDeleteProduct, type DeleteEntityResult } from "@/lib/ipc";
 import { ipcGetPrinterSettings } from "@/lib/ipc";
 import { SilentLabelModal } from "@/features/catalog/SilentLabelModal";
 import { StudioLabelModal } from "@/features/catalog/StudioLabelModal";
+import { AssortmentModal } from "@/features/catalog/AssortmentModal";
 import { SafeDeleteModal } from "@/components/common/SafeDeleteModal";
 import { formatMoney, formatQty } from "@/lib/money";
 import type { CatalogProduct } from "@/types/pos";
@@ -271,6 +272,8 @@ export interface CatalogHubViewProps {
   onPrintLabel: (product: CatalogProduct) => void;
   /** Studio entry (DSN-107): absent = no studio button (frozen non-spooler path untouched). */
   onPrintStudioLabel?: (product: CatalogProduct) => void;
+  /** WhatsApp assortment entry (DSN-117): absent = no assortment button. */
+  onOpenAssortment?: () => void;
   onEdit: (product: CatalogProduct) => void;
   onDelete: (product: CatalogProduct) => void;
   onToggleActive: (product: CatalogProduct) => void;
@@ -431,6 +434,15 @@ export function CatalogHubView(props: CatalogHubViewProps): ReactElement {
         >
           {t(locale, "cat.refresh")}
         </button>
+        {props.onOpenAssortment !== undefined && (
+          <button
+            type="button"
+            onClick={props.onOpenAssortment}
+            className="h-10 rounded-lg bg-slate-200 px-4 text-sm font-black hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600"
+          >
+            {t(locale, "cat.assortButton")}
+          </button>
+        )}
         <button
           type="button"
           disabled={!canManage}
@@ -739,6 +751,8 @@ export function CatalogModule(): ReactElement {
   const [spoolerMode, setSpoolerMode] = useState(false);
   const [editProduct, setEditProduct] = useState<CatalogProduct | null>(null);
   const [deleteProduct, setDeleteProduct] = useState<CatalogProduct | null>(null);
+  /** WhatsApp assortment modal (DSN-117, priceless). */
+  const [assortOpen, setAssortOpen] = useState(false);
   /** Inline confirmation after a safe deletion (mode-aware copy). */
   const [deleteNote, setDeleteNote] = useState<string | null>(null);
   const [togglingId, setTogglingId] = useState<string | null>(null);
@@ -1027,6 +1041,9 @@ export function CatalogModule(): ReactElement {
           setQuery("");
         }}
         onRefresh={refresh}
+        onOpenAssortment={() => {
+          setAssortOpen(true);
+        }}
         onNew={() => {
           setIsCreateOpen(true);
         }}
@@ -1112,6 +1129,16 @@ export function CatalogModule(): ReactElement {
         >
           {deleteNote}
         </p>
+      )}
+      {assortOpen && (
+        <AssortmentModal
+          isOpen
+          token={activeToken}
+          locale={locale}
+          onClose={() => {
+            setAssortOpen(false);
+          }}
+        />
       )}
     </>
   );

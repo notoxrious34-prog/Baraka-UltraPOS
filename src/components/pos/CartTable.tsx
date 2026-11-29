@@ -104,7 +104,7 @@ export function CartTableView({
         <p className="text-sm font-black text-slate-500 dark:text-slate-400">
           {t(locale, "cart.empty")}
         </p>
-        <p className="text-xs font-medium text-slate-400 dark:text-slate-500">
+        <p className="text-xs font-medium text-slate-500 dark:text-slate-400">
           {t(locale, "cart.emptyHint")}
         </p>
         <button
@@ -293,7 +293,7 @@ export function CartTableView({
                 {unit !== undefined ? (
                   hasLineDiscount ? (
                     <span>
-                      <s className="font-medium text-slate-400">
+                      <s className="font-medium text-slate-500 dark:text-slate-400">
                         <bdi dir="ltr">{maskMoney(shielded, rawPu, locale)}</bdi>
                       </s>{" "}
                       <bdi dir="ltr" className="text-emerald-700 dark:text-emerald-300">

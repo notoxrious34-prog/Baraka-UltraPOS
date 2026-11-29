@@ -212,7 +212,7 @@ export function MatrixGridPanel(): ReactElement {
         <table className="w-full shrink-0 border-collapse text-center">
           <thead>
             <tr>
-              <th className="w-16 px-1 py-1 text-[11px] font-bold text-slate-400">
+              <th className="w-16 px-1 py-1 text-[11px] font-bold text-slate-500 dark:text-slate-400">
                 {axes[1] ?? ""} \\ {axes[0] ?? ""}
               </th>
               {grouped.axis2.map((second) => (

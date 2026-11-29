@@ -39,7 +39,7 @@ export function AboutTab({ locale }: { locale: Locale }): ReactElement {
       <p className="max-w-sm text-xs text-slate-500 dark:text-slate-400">
         {t(locale, "about.offline")}
       </p>
-      <p className="text-[11px] text-slate-400 dark:text-slate-500">
+      <p className="text-[11px] text-slate-500 dark:text-slate-400">
         {t(locale, "about.copyright")}
       </p>
       <section
@@ -75,7 +75,7 @@ export function AboutTab({ locale }: { locale: Locale }): ReactElement {
                     className={
                       cell.on
                         ? "rounded bg-emerald-100 px-1 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200"
-                        : "rounded bg-slate-100 px-1 text-slate-400 dark:bg-slate-800 dark:text-slate-500"
+                        : "rounded bg-slate-100 px-1 text-slate-500 dark:bg-slate-800 dark:text-slate-400"
                     }
                   >
                     {cell.on ? "✓" : "—"}

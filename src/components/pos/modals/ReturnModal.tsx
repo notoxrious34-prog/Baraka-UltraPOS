@@ -264,7 +264,7 @@ export function ReturnModal(): ReactElement {
             </div>
 
             <div className="flex flex-col gap-1">
-              <div className="grid grid-cols-[1fr_auto] gap-2 px-2 text-[10px] font-black uppercase text-slate-400">
+              <div className="grid grid-cols-[1fr_auto] gap-2 px-2 text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
                 <span>{t(locale, "returns.colArticle")}</span>
                 <span>{t(locale, "returns.colLineTotal")}</span>
               </div>

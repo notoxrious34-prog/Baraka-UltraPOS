@@ -357,7 +357,7 @@ export function DocumentDetailsView(props: {
                     {item.discounted_unit_price_centimes !== null &&
                     item.discounted_unit_price_centimes !== item.unit_price_centimes ? (
                       <>
-                        <s className="font-mono tabular-nums text-slate-400">
+                        <s className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
                           <bdi dir="ltr">{fmtAmount(item.unit_price_centimes, locale)}</bdi>
                         </s>{" "}
                         <bdi dir="ltr" className="font-mono font-bold tabular-nums">

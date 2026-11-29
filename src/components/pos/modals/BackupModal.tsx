@@ -502,7 +502,7 @@ export function BackupModal(): ReactElement {
               </p>
             ) : (
               <div className="flex flex-col gap-1 overflow-y-auto">
-                <div className="grid grid-cols-[1fr_auto] gap-2 px-2 text-[10px] font-black uppercase text-slate-400">
+                <div className="grid grid-cols-[1fr_auto] gap-2 px-2 text-[10px] font-black uppercase text-slate-500 dark:text-slate-400">
                   <span>{t(locale, "backups.colFile")}</span>
                   <span>{t(locale, "backups.colActions")}</span>
                 </div>

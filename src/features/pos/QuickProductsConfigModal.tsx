@@ -35,12 +35,21 @@ function slotLabel(product: CatalogProduct, locale: Locale): string {
 export function QuickProductsConfigModal(): ReactElement | null {
   const locale = usePosUiStore((state) => state.locale);
   const isOpen = useQuickProductsStore((state) => state.isConfigOpen);
+  const configSlot = useQuickProductsStore((state) => state.configSlot);
   const slots = useQuickProductsStore((state) => state.slots);
   const [pendingSlot, setPendingSlot] = useState<number | null>(null);
   const [query, setQuery] = useState("");
   const [candidates, setCandidates] = useState<CatalogProduct[]>([]);
   const [searching, setSearching] = useState(false);
   const [warning, setWarning] = useState<string | null>(null);
+
+  // OBS-08: an empty-chip click opens the dialog already on that slot, so the
+  // operator lands straight in the assign search instead of hunting for it.
+  useEffect(() => {
+    if (isOpen && configSlot !== null) {
+      setPendingSlot(configSlot);
+    }
+  }, [isOpen, configSlot]);
 
   // Active-only candidate search while a slot awaits assignment.
   useEffect(() => {

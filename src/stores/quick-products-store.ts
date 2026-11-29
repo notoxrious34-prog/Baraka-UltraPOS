@@ -30,9 +30,13 @@ interface QuickProductsState {
   enabled: boolean;
   /** Config-dialog visibility (session-only, never persisted). */
   isConfigOpen: boolean;
+  /** Slot the dialog should open on (OBS-08: empty-chip click, session-only). */
+  configSlot: number | null;
   lastFiredSlot: number | null;
   hydrate: (defaults: CatalogProduct[]) => void;
   setConfigOpen: (open: boolean) => void;
+  /** Open the dialog focused on one slot (empty-chip click, OBS-08). */
+  openSlotConfig: (slotIndex: number) => void;
   toggleEnabled: () => void;
   assignSlot: (slotIndex: number, product: CatalogProduct) => void;
   clearSlot: (index: number) => void;
@@ -130,6 +134,7 @@ export const useQuickProductsStore = create<QuickProductsState>()((set, get) => 
   hydrated: false,
   enabled: true,
   isConfigOpen: false,
+  configSlot: null,
   lastFiredSlot: null,
   hydrate: (defaults) => {
     if (get().hydrated) {
@@ -146,7 +151,13 @@ export const useQuickProductsStore = create<QuickProductsState>()((set, get) => 
     set({ slots: seeded, enabled, hydrated: true });
   },
   setConfigOpen: (open) => {
-    set({ isConfigOpen: open });
+    set(open ? { isConfigOpen: true } : { isConfigOpen: false, configSlot: null });
+  },
+  openSlotConfig: (slotIndex) => {
+    if (!validIndex(slotIndex)) {
+      return;
+    }
+    set({ isConfigOpen: true, configSlot: slotIndex });
   },
   toggleEnabled: () => {
     const next = !get().enabled;

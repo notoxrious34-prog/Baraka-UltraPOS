@@ -90,24 +90,30 @@ export function QuickProductPalette(): ReactElement | null {
       {slots.map((product, index) => {
         const label =
           product === null
-            ? "…"
+            ? t(locale, "pos.pinSlot")
             : locale === "ar-DZ"
               ? product.name_ar
               : product.name_fr;
         const fired = lastFiredSlot === index;
+        const empty = product === null;
         return (
           <button
             key={index}
             type="button"
-            disabled={product === null}
             onClick={() => {
+              // OBS-08: an empty slot is an affordance, not a dead chip —
+              // clicking it opens the pin picker already focused on this slot.
+              if (empty) {
+                useQuickProductsStore.getState().openSlotConfig(index);
+                return;
+              }
               useQuickProductsStore.getState().dispatchSlot(index);
             }}
-            title={label}
+            title={empty ? `Alt+${index + 1} · ${label}` : label}
             aria-label={`Alt+${index + 1} · ${label}`}
-            className={`flex h-7 min-w-0 items-center gap-1 rounded-md border px-1.5 text-[11px] font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-600/50 disabled:cursor-default ${
-              product === null
-                ? "border-dashed border-slate-300 text-slate-400 dark:border-slate-700 dark:text-slate-600"
+            className={`flex h-7 min-w-0 items-center gap-1 rounded-md border px-1.5 text-[11px] font-bold outline-none transition-colors focus-visible:ring-2 focus-visible:ring-primary-600/50 ${
+              empty
+                ? "border-dashed border-slate-400 text-slate-500 hover:border-primary-600 hover:bg-sky-50 hover:text-primary-700 dark:border-slate-600 dark:text-slate-400 dark:hover:bg-sky-950/40 dark:hover:text-sky-200"
                 : fired
                   ? "border-emerald-600 bg-emerald-600 text-white"
                   : "border-slate-300 bg-white text-slate-700 hover:border-primary-600 hover:bg-sky-50 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-sky-950/40"

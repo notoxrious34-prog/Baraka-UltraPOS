@@ -35,9 +35,23 @@ export function OpenCashSessionModal(): ReactElement {
   const [amountText, setAmountText] = useState("0");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  // OBS-06 (BRK-143): opening a session with a zero float is almost always a
+  // slip, so it demands one deliberate confirmation before the write.
+  const [zeroAcknowledged, setZeroAcknowledged] = useState(false);
+
+  const zeroFloat = (() => {
+    if (!isValidAmount(amountText)) {
+      return false;
+    }
+    try {
+      return BigInt(parseMoneyToCentimes(amountText)) === 0n;
+    } catch {
+      return false;
+    }
+  })();
 
   const valid = isValidAmount(amountText) && warehouseId.trim() !== "";
-  const canConfirm = !busy && valid && session !== null;
+  const canConfirm = !busy && valid && session !== null && (!zeroFloat || zeroAcknowledged);
 
   const confirm = (): void => {
     if (!canConfirm || session === null) {
@@ -99,6 +113,19 @@ export function OpenCashSessionModal(): ReactElement {
             className="h-11 rounded-lg border border-slate-300 bg-white px-3 font-mono text-base font-black outline-none focus:border-primary-600 dark:border-slate-700 dark:bg-slate-800"
           />
         </label>
+        {zeroFloat && (
+          <label className="flex items-start gap-2 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 dark:border-amber-700 dark:bg-amber-950/40 dark:text-amber-100">
+            <input
+              type="checkbox"
+              checked={zeroAcknowledged}
+              onChange={(event) => {
+                setZeroAcknowledged(event.target.checked);
+              }}
+              className="mt-0.5 h-4 w-4 shrink-0 accent-amber-600"
+            />
+            <span>{t(locale, "cash.zeroFloatConfirm")}</span>
+          </label>
+        )}
         {error !== null && (
           <p className="rounded-md bg-red-50 px-3 py-2 text-sm font-bold text-red-700 dark:bg-red-900/30 dark:text-red-200">
             {error}

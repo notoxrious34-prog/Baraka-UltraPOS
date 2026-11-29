@@ -401,7 +401,9 @@ export function CatalogHubView(props: CatalogHubViewProps): ReactElement {
       <div className="flex shrink-0 flex-wrap items-center gap-2">
         <h2 className="text-lg font-black">{t(locale, "cat.masterTitle")}</h2>
         <span className="rounded-full bg-slate-200 px-2 py-0.5 text-xs font-black dark:bg-slate-700">
-          {totalCount ?? products.length} {t(locale, "cat.productsCount")}
+          {loading && products.length === 0 && totalCount === null
+            ? t(locale, "cat.productsLoading")
+            : `${totalCount ?? products.length} ${t(locale, "cat.productsCount")}`}
         </span>
         <div className="flex min-w-52 flex-1 items-center gap-1">
           <input

@@ -7,7 +7,7 @@ How to rebuild the v1.0.0 release identically, months from now.
 | Tool | Version in this release | Note |
 |---|---|---|
 | Node.js | 22.x (V8/JS runtime for the frontend build) | `node --version` |
-| Rust toolchain | 1.98.0 (clippy reference in gate output) | `rustc --version` |
+| Rust toolchain | 1.98.1 (clippy reference in gate output) | `rustc --version` |
 | Tauri CLI | ^2.11.5 (devDependency, local) | `npx tauri --version` |
 | NSIS | downloaded on first bundle | **internet required ON THE BUILD MACHINE ONLY, first time** |
 | WebView2 offline installer | ~127 MB, fetched by the bundler | same asymmetry: build machine only |

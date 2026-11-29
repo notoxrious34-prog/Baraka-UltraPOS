@@ -108,7 +108,7 @@ export function Topbar(): ReactElement {
             onChange={(event) => {
               selectWarehouse(event.target.value);
             }}
-            className="max-w-36 rounded-md bg-white/10 px-2 py-1 text-xs font-bold text-white outline-none"
+            className="max-w-36 rounded-md bg-white/10 px-2 py-1 text-xs font-bold text-white outline-none min-[1101px]:max-w-64"
           >
             {warehouse === null && <option value="">{t(locale, "topbar.noWarehouse")}</option>}
             {warehouses

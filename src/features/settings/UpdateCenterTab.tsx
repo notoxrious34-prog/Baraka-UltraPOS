@@ -10,6 +10,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { getVersion } from "@tauri-apps/api/app";
 import { t, type I18nKey } from "@/lib/i18n";
+import { formatInstant } from "@/lib/datetime";
 import type { Locale } from "@/types/pos";
 import { UPDATE_SIGNING_FINGERPRINT } from "@/lib/update-client";
 import { useCashSessionStore, isCheckoutPermitted } from "@/stores/cash-session-store";
@@ -33,11 +34,7 @@ function formatBytes(bytes: number): string {
 }
 
 function formatStamp(stamp: string, locale: Locale): string {
-  const date = new Date(stamp);
-  if (Number.isNaN(date.getTime())) {
-    return stamp;
-  }
-  return `${date.toLocaleDateString(locale)} ${date.toLocaleTimeString(locale, { hour: "2-digit", minute: "2-digit", hourCycle: "h23" })}`;
+  return formatInstant(stamp, locale);
 }
 
 function Card({ children }: { children: ReactElement | ReactElement[] }): ReactElement {

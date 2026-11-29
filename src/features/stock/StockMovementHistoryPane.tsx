@@ -8,6 +8,7 @@
 import type { ReactElement } from "react";
 import { t } from "@/lib/i18n";
 import { formatQty } from "@/lib/money";
+import { formatInstant } from "@/lib/datetime";
 import type { Locale } from "@/types/pos";
 import type { StockMovementRow } from "@/types/reports";
 import {
@@ -34,16 +35,6 @@ function fmtQty(micro: string): string {
   } catch {
     return "…";
   }
-}
-
-function fmtDate(iso: string): string {
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) {
-    return iso;
-  }
-  const date = new Date(time);
-  const pad = (part: number): string => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function StockMovementHistoryPane(props: StockMovementHistoryPaneProps): ReactElement {
@@ -100,7 +91,7 @@ export function StockMovementHistoryPane(props: StockMovementHistoryPaneProps): 
                   className="border-b border-slate-100 dark:border-slate-800"
                 >
                   <td className="whitespace-nowrap px-2 py-2 text-slate-500">
-                    <bdi dir="ltr">{fmtDate(row.createdAt)}</bdi>
+                    <bdi dir="ltr">{formatInstant(row.createdAt, locale)}</bdi>
                   </td>
                   <td className="max-w-40 truncate px-2 py-2 font-mono" title={row.productId}>
                     <bdi dir="ltr">{row.productId.slice(0, 8)}</bdi>

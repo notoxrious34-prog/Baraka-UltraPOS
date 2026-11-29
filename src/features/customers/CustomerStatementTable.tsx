@@ -7,6 +7,7 @@ import { useEffect, useState, type ReactElement } from "react";
 import { t, translateBackendError } from "@/lib/i18n";
 import { ipcGetStatement } from "@/lib/ipc";
 import { formatMoney } from "@/lib/money";
+import { formatInstant } from "@/lib/datetime";
 import type { Locale, StatementEntry } from "@/types/pos";
 
 interface CustomerStatementTableProps {
@@ -20,21 +21,6 @@ function fmtAmount(centimes: string, locale: Locale): string {
     return formatMoney(centimes, locale);
   } catch {
     return "…";
-  }
-}
-
-function fmtDate(iso: string, locale: Locale): string {
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) {
-    return iso;
-  }
-  try {
-    return new Date(time).toLocaleString(locale === "ar-DZ" ? "ar-DZ" : "fr-DZ", {
-      dateStyle: "short",
-      timeStyle: "short",
-    });
-  } catch {
-    return iso;
   }
 }
 
@@ -106,7 +92,7 @@ export function CustomerStatementTable(props: CustomerStatementTableProps): Reac
                     className="border-b border-slate-100 dark:border-slate-800"
                   >
                     <td className="whitespace-nowrap px-2 py-1.5 text-slate-500">
-                      {fmtDate(entry.created_at, locale)}
+                      <bdi dir="ltr">{formatInstant(entry.created_at, locale)}</bdi>
                     </td>
                     <td className="px-2 py-1.5">
                       <span

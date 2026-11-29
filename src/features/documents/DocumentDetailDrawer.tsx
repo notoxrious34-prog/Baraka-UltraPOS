@@ -798,7 +798,7 @@ export function DocumentDetailDrawer(props: DocumentDetailDrawerProps): ReactEle
         </p>
         <p>
           <span className="font-bold text-slate-500">{t(locale, "documents.colDate")}: </span>
-          {formatInstant(document.created_at, locale)}
+          <bdi dir="ltr">{formatInstant(document.created_at, locale)}</bdi>
         </p>
         <p>
           <span className="font-bold text-slate-500">{t(locale, "documents.colItems")}: </span>

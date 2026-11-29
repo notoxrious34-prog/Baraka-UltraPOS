@@ -46,6 +46,9 @@ export function DocumentFilterBar(props: DocumentFilterBarProps): ReactElement {
         </button>
       </div>
       <div className="flex flex-wrap items-center gap-1">
+        <span className="me-1 text-[11px] font-black uppercase tracking-wide text-slate-500 dark:text-slate-400">
+          {t(locale, "documents.filterType")}
+        </span>
         <button
           type="button"
           onClick={() => {
@@ -75,21 +78,24 @@ export function DocumentFilterBar(props: DocumentFilterBarProps): ReactElement {
             {t(locale, documentTypeKey(kind))}
           </button>
         ))}
-        <select
-          value={props.status}
-          onChange={(event) => {
-            props.onStatus(event.target.value as DocumentStatusFilter);
-          }}
-          className="ms-2 h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold outline-none dark:border-slate-700 dark:bg-slate-800"
-          aria-label={t(locale, "documents.colStatus")}
-        >
-          <option value="ALL">{t(locale, "documents.statusAll")}</option>
-          {DOCUMENT_STATUSES.map((state) => (
-            <option key={state} value={state}>
-              {t(locale, documentStatusKey(state))}
-            </option>
-          ))}
-        </select>
+        <label className="ms-2 flex h-8 items-center gap-1 text-xs font-bold text-slate-500 dark:text-slate-400">
+          {t(locale, "documents.colStatus")}
+          <select
+            value={props.status}
+            onChange={(event) => {
+              props.onStatus(event.target.value as DocumentStatusFilter);
+            }}
+            className="h-8 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold outline-none dark:border-slate-700 dark:bg-slate-800"
+            aria-label={t(locale, "documents.colStatus")}
+          >
+            <option value="ALL">{t(locale, "documents.statusAll")}</option>
+            {DOCUMENT_STATUSES.map((state) => (
+              <option key={state} value={state}>
+                {t(locale, documentStatusKey(state))}
+              </option>
+            ))}
+          </select>
+        </label>
       </div>
     </div>
   );

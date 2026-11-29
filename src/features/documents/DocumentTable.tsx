@@ -8,6 +8,7 @@
 import type { ReactElement } from "react";
 import { t } from "@/lib/i18n";
 import { formatMoney } from "@/lib/money";
+import { formatInstant } from "@/lib/datetime";
 import type { Locale } from "@/types/pos";
 import type { DocumentSummaryWireDto } from "@/lib/ipc";
 import {
@@ -31,16 +32,6 @@ function fmtAmount(centimes: string, locale: Locale): string {
   } catch {
     return "…";
   }
-}
-
-function fmtDate(iso: string): string {
-  const time = Date.parse(iso);
-  if (Number.isNaN(time)) {
-    return iso;
-  }
-  const date = new Date(time);
-  const pad = (part: number): string => String(part).padStart(2, "0");
-  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())} ${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
 export function DocumentTable(props: DocumentTableProps): ReactElement {
@@ -98,7 +89,7 @@ export function DocumentTable(props: DocumentTableProps): ReactElement {
                   </span>
                 </td>
                 <td className="whitespace-nowrap px-2 py-2 text-slate-500">
-                  <bdi dir="ltr">{fmtDate(row.created_at)}</bdi>
+                  <bdi dir="ltr">{formatInstant(row.created_at, locale)}</bdi>
                 </td>
                 <td className="max-w-44 truncate px-2 py-2">
                   {row.party_name ?? t(locale, "documents.walkIn")}

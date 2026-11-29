@@ -200,10 +200,15 @@ fn priced_document_invariants_hold() {
         priced.total_tva,
         priced.lines.iter().map(|line| line.line_tva).sum::<i64>()
     );
+    // PROP-06 (BRK-142): an all-cash document also carries the cash-rounding
+    // delta to the nearest whole dinar — the grand total is the sum of all
+    // four components, nothing hidden.
     assert_eq!(
         priced.total_ttc,
-        priced.subtotal_ht + priced.total_tva + priced.timbre
+        priced.subtotal_ht + priced.total_tva + priced.timbre + priced.cash_rounding
     );
+    assert_eq!(priced.total_ttc % 100, 0);
+    assert!(priced.cash_rounding.abs() <= 50);
     assert_eq!(priced.paid_total, 60_000);
     assert_eq!(priced.change, 60_000 - priced.total_ttc);
 }

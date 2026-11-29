@@ -836,6 +836,8 @@ pub struct CheckoutTotals {
     pub global_discount: i64,
     /// Timbre fiscal.
     pub timbre: i64,
+    /// Cash-rounding delta absorbed into the grand total (PROP-06).
+    pub cash_rounding: i64,
     /// Grand total.
     pub total_ttc: i64,
     /// Total tendered.
@@ -859,6 +861,9 @@ pub struct CheckoutReceipt {
     pub discount_total_centimes: String,
     /// Timbre fiscal.
     pub timbre_centimes: String,
+    /// Cash-rounding delta, centimes (PROP-06). Old rows predate it.
+    #[serde(default)]
+    pub cash_rounding_centimes: String,
     /// Grand total.
     pub total_ttc_centimes: String,
     /// Total tendered.

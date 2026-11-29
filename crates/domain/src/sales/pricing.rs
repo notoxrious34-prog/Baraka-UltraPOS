@@ -283,6 +283,12 @@ pub struct PricedDocument {
     pub global_discount: i64,
     /// Timbre fiscal.
     pub timbre: i64,
+    /// Cash rounding to the whole dinar (PROP-06 / BRK-142, OBS-09): the
+    /// signed delta (`-50..=+50` centimes) absorbed into the grand total
+    /// when — and only when — every tender line is cash. Zero otherwise, so
+    /// card/credit/cheque sales and previews without tender price exactly as
+    /// before. The delta is recorded, never hidden.
+    pub cash_rounding: i64,
     /// Grand total.
     pub total_ttc: i64,
     /// Total tendered.
@@ -392,6 +398,26 @@ pub fn price_document(
         .checked_add(total_tva)
         .and_then(|sum| sum.checked_add(timbre))
         .ok_or(DomainError::MoneyOverflow)?;
+    // PROP-06 cash rounding (BRK-142, OBS-09): Algerian cash cannot settle
+    // fractional centimes, so an all-cash tender prices the grand total to
+    // the nearest whole dinar (half away from zero = HALF_UP on positives,
+    // the canonical domain contract). The signed delta lives in its own
+    // auditable field; mixed/non-cash tender never rounds.
+    let all_cash = !payments.is_empty() && payments.iter().all(|payment| payment.method.is_cash());
+    let cash_rounding: i64 = if all_cash {
+        let stepped = round_half_away_from_zero(i128::from(total_ttc), 100)
+            .checked_mul(100)
+            .ok_or(DomainError::MoneyOverflow)?;
+        let stepped = i64::try_from(stepped).map_err(|_| DomainError::MoneyOverflow)?;
+        stepped
+            .checked_sub(total_ttc)
+            .ok_or(DomainError::MoneyOverflow)?
+    } else {
+        0
+    };
+    let total_ttc = total_ttc
+        .checked_add(cash_rounding)
+        .ok_or(DomainError::MoneyOverflow)?;
     let tender = settle_payments(total_ttc, payments)?;
     Ok(PricedDocument {
         lines: priced,
@@ -399,6 +425,7 @@ pub fn price_document(
         total_tva,
         global_discount: global_discount_centimes,
         timbre,
+        cash_rounding,
         total_ttc,
         paid_total: tender.paid_total_centimes,
         change: tender.change_centimes,
@@ -588,8 +615,11 @@ mod tests {
         );
         assert_eq!(
             priced.total_ttc,
-            priced.subtotal_ht + priced.total_tva + priced.timbre
+            priced.subtotal_ht + priced.total_tva + priced.timbre + priced.cash_rounding
         );
+        // All-cash tender: 28,465 -> +35 -> 28,500; 30,000 tendered = 1,500 change.
+        assert_eq!(priced.cash_rounding, 35);
+        assert_eq!(priced.total_ttc, 28_500);
         assert!(priced.change >= 0);
     }
 
@@ -659,6 +689,60 @@ mod tests {
             price_document(&lines, 0, DocumentType::Ticket, &payments, false).expect("price");
         assert_eq!(disabled.timbre, 0);
         assert_eq!(disabled.total_ttc, 50_000);
+    }
+
+    #[test]
+    fn cash_rounding_applies_to_all_cash_tender_only() {
+        // PROP-06 (BRK-142, OBS-09): an all-cash tender prices the grand
+        // total to the nearest whole dinar; the signed delta is recorded.
+        let cash = |amount| PaymentShare {
+            method: PaymentMethod::Cash,
+            amount_centimes: amount,
+        };
+        let card = |amount| PaymentShare {
+            method: PaymentMethod::Card,
+            amount_centimes: amount,
+        };
+        let lines = [input(10_000, 54_286, 0, 0, 0)];
+        // 54,286 -> +14 -> 54,300; tendering the rounded dinar settles clean.
+        let rounded =
+            price_document(&lines, 0, DocumentType::Ticket, &[cash(54_300)], false).expect("price");
+        assert_eq!(rounded.cash_rounding, 14);
+        assert_eq!(rounded.total_ttc, 54_300);
+        assert_eq!((rounded.change, rounded.remaining_due), (0, 0));
+        // Tendering the exact pre-rounding total leaves 14 due.
+        let short =
+            price_document(&lines, 0, DocumentType::Ticket, &[cash(54_286)], false).expect("price");
+        assert_eq!(short.cash_rounding, 14);
+        assert_eq!(short.remaining_due, 14);
+        // Half away from zero: 54,250 -> +50 -> 54,300.
+        let half_up = [input(10_000, 54_250, 0, 0, 0)];
+        let half = price_document(&half_up, 0, DocumentType::Ticket, &[cash(54_300)], false)
+            .expect("price");
+        assert_eq!((half.cash_rounding, half.total_ttc), (50, 54_300));
+        // 54,249 -> -49 -> 54,200.
+        let down = [input(10_000, 54_249, 0, 0, 0)];
+        let down =
+            price_document(&down, 0, DocumentType::Ticket, &[cash(54_200)], false).expect("price");
+        assert_eq!((down.cash_rounding, down.total_ttc), (-49, 54_200));
+        // Mixed tender never rounds, even with a cash majority.
+        let mixed = price_document(
+            &lines,
+            0,
+            DocumentType::Ticket,
+            &[cash(50_000), card(4_286)],
+            false,
+        )
+        .expect("price");
+        assert_eq!((mixed.cash_rounding, mixed.total_ttc), (0, 54_286));
+        // No tender (bare preview) never rounds.
+        let bare = price_document(&lines, 0, DocumentType::Ticket, &[], false).expect("price");
+        assert_eq!((bare.cash_rounding, bare.total_ttc), (0, 54_286));
+        // Already-whole totals round by zero.
+        let whole = [input(10_000, 54_300, 0, 0, 0)];
+        let whole =
+            price_document(&whole, 0, DocumentType::Ticket, &[cash(54_300)], false).expect("price");
+        assert_eq!((whole.cash_rounding, whole.total_ttc), (0, 54_300));
     }
 
     #[test]

@@ -464,6 +464,7 @@ where
                 total_tva: priced.total_tva,
                 global_discount: priced.global_discount,
                 timbre: priced.timbre,
+                cash_rounding: priced.cash_rounding,
                 total_ttc: priced.total_ttc,
                 paid_total: priced.paid_total,
                 change: priced.change,
@@ -537,6 +538,8 @@ pub struct PreviewTotalsOutput {
     pub global_discount: i64,
     /// Timbre fiscal.
     pub timbre: i64,
+    /// Cash-rounding delta absorbed into the grand total (PROP-06).
+    pub cash_rounding: i64,
     /// Grand total.
     pub total_ttc: i64,
     /// Total tendered.
@@ -685,6 +688,7 @@ where
             total_tva: priced.total_tva,
             global_discount: priced.global_discount,
             timbre: priced.timbre,
+            cash_rounding: priced.cash_rounding,
             total_ttc: priced.total_ttc,
             paid_total: priced.paid_total,
             change: priced.change,
@@ -863,6 +867,7 @@ where
                 total_tva: 0,
                 global_discount: 0,
                 timbre: 0,
+                cash_rounding: 0,
                 total_ttc: 0,
                 paid_total: 0,
                 change: 0,

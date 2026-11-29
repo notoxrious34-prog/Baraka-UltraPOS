@@ -318,9 +318,9 @@ impl CheckoutRepository for SqliteCheckoutRepository {
                   payment_method, status, created_at, created_by, revision,
                   origin_device_id, notes, credit_solde_before_centimes,
                   credit_solde_after_centimes, credit_delta_centimes)
-                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11, ?12, 0,
-                         ?13, ?14, ?15, ?16, 'FINALIZED', ?17, ?18, 1, ?19, ?20,
-                         ?21, ?22, ?23)",
+                 VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?8, ?9, ?10, ?11, ?12, ?13,
+                         ?14, ?15, ?16, ?17, 'FINALIZED', ?18, ?19, 1, ?20, ?21,
+                         ?22, ?23, ?24)",
                 rusqlite::params![
                     document_id,
                     number,
@@ -334,6 +334,7 @@ impl CheckoutRepository for SqliteCheckoutRepository {
                     command.totals.total_tva,
                     command.totals.global_discount,
                     command.totals.timbre,
+                    command.totals.cash_rounding,
                     command.totals.total_ttc,
                     command.totals.paid_total,
                     command.totals.change,
@@ -569,6 +570,7 @@ impl CheckoutRepository for SqliteCheckoutRepository {
                 tva_total_centimes: command.totals.total_tva.to_string(),
                 discount_total_centimes: command.totals.global_discount.to_string(),
                 timbre_centimes: command.totals.timbre.to_string(),
+                cash_rounding_centimes: command.totals.cash_rounding.to_string(),
                 total_ttc_centimes: command.totals.total_ttc.to_string(),
                 paid_amount_centimes: command.totals.paid_total.to_string(),
                 change_amount_centimes: command.totals.change.to_string(),

@@ -284,6 +284,7 @@ export interface SaleReceipt {
   tva_total_centimes: string;
   discount_total_centimes: string;
   timbre_centimes: string;
+  cash_rounding_centimes: string;
   total_ttc_centimes: string;
   paid_amount_centimes: string;
   change_amount_centimes: string;

@@ -91,6 +91,10 @@ pub struct CheckoutSaleResponse {
     pub discount_total_centimes: String,
     /// Timbre fiscal.
     pub timbre_centimes: String,
+    /// Cash-rounding delta absorbed into the grand total (PROP-06).
+    /// `#[serde(default)]` keeps stored preview/receipt replays readable.
+    #[serde(default)]
+    pub cash_rounding_centimes: String,
     /// Grand total.
     pub total_ttc_centimes: String,
     /// Total tendered.
@@ -158,6 +162,9 @@ pub struct PreviewTotalsResponse {
     pub global_discount_centimes: String,
     /// Timbre fiscal.
     pub timbre_centimes: String,
+    /// Cash-rounding delta absorbed into the grand total (PROP-06).
+    #[serde(default)]
+    pub cash_rounding_centimes: String,
     /// Grand total.
     pub total_ttc_centimes: String,
     /// Total tendered.

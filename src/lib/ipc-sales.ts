@@ -142,6 +142,7 @@ export async function ipcCheckout(request: CheckoutRequestWire): Promise<SaleRec
     tva_total_centimes: string;
     discount_total_centimes: string;
     timbre_centimes: string;
+    cash_rounding_centimes: string;
     total_ttc_centimes: string;
     paid_amount_centimes: string;
     change_amount_centimes: string;
@@ -155,6 +156,7 @@ export async function ipcCheckout(request: CheckoutRequestWire): Promise<SaleRec
     tva_total_centimes: wire.tva_total_centimes,
     discount_total_centimes: wire.discount_total_centimes,
     timbre_centimes: wire.timbre_centimes,
+    cash_rounding_centimes: wire.cash_rounding_centimes ?? "0",
     total_ttc_centimes: wire.total_ttc_centimes,
     paid_amount_centimes: wire.paid_amount_centimes,
     change_amount_centimes: wire.change_amount_centimes,
@@ -220,6 +222,7 @@ export interface PreviewTotalsWire {
   tva_total_centimes: string;
   global_discount_centimes: string;
   timbre_centimes: string;
+  cash_rounding_centimes: string;
   total_ttc_centimes: string;
   paid_amount_centimes: string;
   change_amount_centimes: string;

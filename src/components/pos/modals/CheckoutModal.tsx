@@ -708,6 +708,15 @@ export function CheckoutModal(): ReactElement {
             <span>{t(locale, "totals.timbre")}</span>
             <span dir="ltr" className="font-mono font-bold">{fmtBreakdown(preview?.timbre_centimes)}</span>
           </div>
+          {preview?.cash_rounding_centimes !== undefined &&
+            preview.cash_rounding_centimes !== "0" && (
+              <div className="flex justify-between py-0.5 font-semibold text-slate-600 dark:text-slate-300">
+                <span>{t(locale, "totals.cashRounding")}</span>
+                <span dir="ltr" className="font-mono font-bold">
+                  {fmtBreakdown(preview.cash_rounding_centimes)}
+                </span>
+              </div>
+            )}
           <div className="flex justify-between py-0.5 text-base font-black">
             <span>{t(locale, "totals.total")}</span>
             <span dir="ltr" className="font-mono tabular-nums">{fmt(preview?.total_ttc_centimes)}</span>

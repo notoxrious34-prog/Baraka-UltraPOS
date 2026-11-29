@@ -51,6 +51,7 @@ function receiptFor(documentId: string): SaleReceipt {
     tva_total_centimes: "0",
     discount_total_centimes: "0",
     timbre_centimes: "500",
+    cash_rounding_centimes: "0",
     total_ttc_centimes: "15550",
     paid_amount_centimes: "30050",
     change_amount_centimes: "14500",

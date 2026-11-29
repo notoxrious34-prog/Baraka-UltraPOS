@@ -78,7 +78,7 @@ function packItem(code: string, stockMicro = 210000n): StarterPackItem {
     unitNameFr: "Pièce",
     unitNameAr: "قطعة",
     purchasePriceCentimes: 85000n,
-    salePriceCentimes: 121429n,
+    salePriceCentimes: 121500n,
     initialStockMicro: stockMicro,
     barcode: null,
   };
@@ -91,7 +91,8 @@ describe("parseStarterPackCsv", () => {
     const first = items[0];
     expect(first?.code).toBe("PLB-001");
     expect(first?.purchasePriceCentimes).toBe(85000n);
-    expect(first?.salePriceCentimes).toBe(121429n);
+    // BRK-142 PROP-06: TTC prices are cash-clean whole dinars (1214.29 -> 1215.00).
+    expect(first?.salePriceCentimes).toBe(121500n);
     expect(first?.initialStockMicro).toBe(210000n);
     const barcoded = items.find((item) => item.code === "PLB-002");
     expect(barcoded?.barcode).toBe("6111250000024");
@@ -201,7 +202,7 @@ describe("installStarterPack", () => {
     );
     expect(outcome).toEqual({ created: 2, skipped: 1 });
     expect(created.map((wire) => wire.sku)).toEqual(["N-001", "N-003"]);
-    expect(created[0]?.units[0]?.sale_price_centimes).toBe("121429");
+    expect(created[0]?.units[0]?.sale_price_centimes).toBe("121500");
     expect(adjusted).toHaveLength(2);
     expect(adjusted[0]?.direction).toBe("INCREASE");
     expect(adjusted[0]?.warehouse_id).toBe("depot-1");

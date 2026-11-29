@@ -14,7 +14,11 @@ import { ipcMatrixModels, ipcMatrixView, type VariantModelWire } from "@/lib/ipc
 import {
   buildAssortmentMessage,
   type AssortModel,
+  type AssortPriceMode,
 } from "@/features/catalog/assortment-whatsapp";
+import { buildAssortmentHtml } from "@/features/catalog/assortment-pdf";
+import { SerieFillPanel } from "@/features/catalog/SerieFillPanel";
+import { printTicketDocument } from "@/features/tickets/graphique-ticket";
 import { downloadTextFile } from "@/features/catalog/desktop-download";
 
 interface AssortmentModalProps {
@@ -59,6 +63,11 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
   const [message, setMessage] = useState<string | null>(null);
   const [note, setNote] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
+  /** Price mode (DSN-117 C1): `none` reproduces the v1 priceless message. */
+  const [priceMode, setPriceMode] = useState<AssortPriceMode>("none");
+  const [lastAssort, setLastAssort] = useState<AssortModel[] | null>(null);
+  /** Active tab (DSN-117 C2): message flow or structural série-fill. */
+  const [tab, setTab] = useState<"message" | "serie">("message");
 
   useEffect(() => {
     if (!isOpen) {
@@ -67,6 +76,7 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
     setMessage(null);
     setNote(null);
     setFailed(false);
+    setLastAssort(null);
     setLoading(true);
     let cancelled = false;
     ipcMatrixModels(token)
@@ -102,6 +112,14 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
     );
     setMessage(null);
     setNote(null);
+    setLastAssort(null);
+  };
+
+  const pickMode = (mode: AssortPriceMode): void => {
+    setPriceMode(mode);
+    setMessage(null);
+    setNote(null);
+    setLastAssort(null);
   };
 
   const generate = (): void => {
@@ -127,9 +145,13 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
             axis1Value: cell.axis1_value,
             axis2Value: cell.axis2_value,
             onHandMicro: cell.on_hand_micro,
+            salePriceCentimes: cell.sale_price_centimes,
+            wholesalePriceCentimes: cell.default_unit?.wholesale_price_centimes ?? null,
+            superGrosPriceCentimes: cell.default_unit?.super_gros_price_centimes ?? null,
           })),
         }));
-        setMessage(buildAssortmentMessage(assort, locale, stamp));
+        setLastAssort(assort);
+        setMessage(buildAssortmentMessage(assort, locale, stamp, priceMode));
       } catch {
         setFailed(true);
       } finally {
@@ -156,18 +178,46 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
     setNote(outcome.ok ? outcome.filename : t(locale, "cat.assortCopyFailed"));
   };
 
+  /** Dispatch the A4 sheet through the hidden-iframe pipeline (DSN-083):
+   * paper print or Save-as-PDF, zero new dependencies. */
+  const printPdf = (): void => {
+    if (lastAssort === null) {
+      return;
+    }
+    const stamp = new Date().toISOString().slice(0, 10);
+    const html = buildAssortmentHtml(lastAssort, {
+      locale,
+      dateStamp: stamp,
+      priceMode,
+      strings: {
+        title: t(locale, "cat.assortDocTitle"),
+        color: t(locale, "cat.assortTableColor"),
+        size: t(locale, "cat.assortTableSize"),
+        qty: t(locale, "cat.assortTableQty"),
+        price: t(locale, "cat.assortTablePrice"),
+        models: t(locale, "cat.assortModels"),
+        pieces: t(locale, "cat.assortPieces"),
+        footer: t(locale, "cat.assortDocFooter"),
+      },
+    });
+    printTicketDocument(html);
+    setNote(t(locale, "cat.assortPdf"));
+  };
+
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4">
       <div
         role="dialog"
         aria-modal="true"
-        aria-label={t(locale, "cat.assortTitle")}
+        aria-label={t(locale, priceMode === "none" ? "cat.assortTitle" : "cat.assortTitlePriced")}
         className="flex max-h-full w-full max-w-2xl flex-col gap-3 overflow-hidden rounded-xl bg-white p-4 dark:bg-slate-900"
       >
         <div className="flex shrink-0 flex-wrap items-center gap-2">
-          <h2 className="flex-1 text-sm font-black">{t(locale, "cat.assortTitle")}</h2>
+          <h2 className="flex-1 text-sm font-black">{t(locale, priceMode === "none" ? "cat.assortTitle" : "cat.assortTitlePriced")}</h2>
           <span className="rounded-md bg-emerald-100 px-2 py-0.5 text-xs font-black text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200">
-            {t(locale, "cat.assortPricelessNote")}
+            {priceMode === "none"
+              ? t(locale, "cat.assortPricelessNote")
+              : t(locale, priceMode === "wholesale" ? "cat.assortPriceWholesale" : "cat.assortPriceSuperGros")}
           </span>
           <button
             type="button"
@@ -177,6 +227,69 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
           >
             ✕
           </button>
+        </div>
+        <div className="flex shrink-0 flex-wrap items-center gap-2" role="tablist" aria-label="assort-tabs">
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "message"}
+            onClick={() => {
+              setTab("message");
+            }}
+            className={
+              tab === "message"
+                ? "h-9 rounded-lg bg-primary-600 px-3 text-xs font-black text-white"
+                : "h-9 rounded-lg bg-slate-200 px-3 text-xs font-black hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600"
+            }
+          >
+            {t(locale, "cat.assortGenerate")}
+          </button>
+          <button
+            type="button"
+            role="tab"
+            aria-selected={tab === "serie"}
+            onClick={() => {
+              setTab("serie");
+            }}
+            className={
+              tab === "serie"
+                ? "h-9 rounded-lg bg-primary-600 px-3 text-xs font-black text-white"
+                : "h-9 rounded-lg bg-slate-200 px-3 text-xs font-black hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600"
+            }
+          >
+            {t(locale, "cat.serieTab")}
+          </button>
+        </div>
+        {tab === "serie" ? (
+          <SerieFillPanel token={token} locale={locale} models={models} />
+        ) : (
+          <>
+        <div className="flex shrink-0 flex-wrap items-center gap-2" role="radiogroup" aria-label="price-mode">
+          {(["none", "wholesale", "super_gros"] as AssortPriceMode[]).map((mode) => {
+            const active = priceMode === mode;
+            const label =
+              mode === "none"
+                ? t(locale, "cat.assortPriceNone")
+                : t(locale, mode === "wholesale" ? "cat.assortPriceWholesale" : "cat.assortPriceSuperGros");
+            return (
+              <button
+                key={mode}
+                type="button"
+                role="radio"
+                aria-checked={active}
+                onClick={() => {
+                  pickMode(mode);
+                }}
+                className={
+                  active
+                    ? "h-9 rounded-lg bg-primary-600 px-3 text-xs font-black text-white"
+                    : "h-9 rounded-lg bg-slate-200 px-3 text-xs font-black hover:bg-slate-300 dark:bg-slate-700 dark:hover:bg-slate-600"
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
         </div>
         {loading ? (
           <p className="text-xs font-bold">{t(locale, "cat.assortLoad")}</p>
@@ -245,7 +358,17 @@ export function AssortmentModal(props: AssortmentModalProps): ReactElement | nul
           >
             {t(locale, "cat.assortDownload")}
           </button>
+          <button
+            type="button"
+            disabled={lastAssort === null}
+            onClick={printPdf}
+            className="h-10 rounded-lg bg-slate-200 px-4 text-sm font-black hover:bg-slate-300 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-slate-700 dark:hover:bg-slate-600"
+          >
+            {t(locale, "cat.assortPdf")}
+          </button>
         </div>
+          </>
+        )}
       </div>
     </div>
   );

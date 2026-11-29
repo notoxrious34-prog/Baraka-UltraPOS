@@ -9,6 +9,7 @@ import { t, translateBackendError } from "@/lib/i18n";
 import { usePosUiStore } from "@/stores/pos-ui-store";
 import { formatMoney, newCommandId, parseMoneyToCentimes } from "@/lib/money";
 import { ipcRecordSupplierPayment } from "@/lib/ipc";
+import { SupplierPicker } from "@/features/suppliers/SupplierPicker";
 import type { SupplierPaymentOutcome, SupplierView } from "@/types/supplier";
 
 interface Props {
@@ -19,7 +20,6 @@ interface Props {
 
 export function RecordSupplierPaymentModal({ token, supplier, onClose }: Props): ReactElement {
   const locale = usePosUiStore((state) => state.locale);
-  const [pasted, setPasted] = useState("");
   const [amountText, setAmountText] = useState("");
   const [method, setMethod] = useState<"CASH" | "OTHER">("CASH");
   const [description, setDescription] = useState("");
@@ -27,7 +27,7 @@ export function RecordSupplierPaymentModal({ token, supplier, onClose }: Props):
   const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState<SupplierPaymentOutcome | null>(null);
 
-  const resolvedSupplier = supplier?.id ?? pasted.trim();
+  const resolvedSupplier = supplier?.id ?? "";
 
   const submit = async (): Promise<void> => {
     if (busy) {
@@ -72,14 +72,7 @@ export function RecordSupplierPaymentModal({ token, supplier, onClose }: Props):
       <div className="flex max-h-full w-full max-w-md flex-col gap-3 overflow-y-auto rounded-xl bg-white p-4 dark:bg-slate-900">
         <h3 className="text-base font-black">{t(locale, "pur.payment")}</h3>
         {supplier === null ? (
-          <input
-            value={pasted}
-            onChange={(event) => {
-              setPasted(event.target.value);
-            }}
-            placeholder={`${t(locale, "sup.idLabel")} — ${t(locale, "pur.optionalId")}`}
-            className="h-10 rounded-lg border border-slate-300 bg-white px-2 font-mono text-xs font-bold outline-none dark:border-slate-700 dark:bg-slate-800"
-          />
+          <SupplierPicker token={token} />
         ) : (
           <p className="text-sm font-black">{supplier.name}</p>
         )}

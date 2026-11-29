@@ -42,6 +42,12 @@ export function SuppliersModule(): ReactElement {
 
   const token = session?.token ?? null;
 
+  // Contextual guard (PROP-02): with zero suppliers in the directory the
+  // purchase documents cannot resolve a supplier — disable them with an
+  // explanatory tooltip instead of opening a dead-end panel.
+  const directoryEmpty =
+    query.trim() === "" && suppliers.length === 0 && !loading && storeError === null;
+
   // Instant debounced search: every keystroke refreshes results ~150 ms
   // after the user stops typing. Enter/button submit stays immediate.
   // Guarded on token so the pre-login render issues no IPC call.
@@ -82,11 +88,13 @@ export function SuppliersModule(): ReactElement {
     key: I18nKey,
     onClick: () => void,
     enabled = true,
+    titleKey: I18nKey | null = null,
   ): ReactElement => (
     <button
       type="button"
       onClick={onClick}
       disabled={!enabled}
+      title={titleKey === null ? undefined : t(locale, titleKey)}
       className="rounded-md bg-slate-200 px-3 py-1.5 text-xs font-black hover:bg-slate-300 disabled:opacity-40 dark:bg-slate-800 dark:text-slate-200 dark:hover:bg-slate-700"
     >
       {t(locale, key)}
@@ -124,21 +132,37 @@ export function SuppliersModule(): ReactElement {
       </div>
 
       <div className="flex flex-wrap gap-2">
-        {toolButton("pur.order", () => {
-          setPanel("order");
-        })}
-        {toolButton("pur.receive", () => {
-          setPanel("receive");
-        })}
-        {toolButton("pur.invoice", () => {
-          setPanel("invoice");
-        })}
+        {toolButton(
+          "pur.order",
+          () => {
+            setPanel("order");
+          },
+          !directoryEmpty,
+          directoryEmpty ? "sup.needFirst" : null,
+        )}
+        {toolButton(
+          "pur.receive",
+          () => {
+            setPanel("receive");
+          },
+          !directoryEmpty,
+          directoryEmpty ? "sup.needFirst" : null,
+        )}
+        {toolButton(
+          "pur.invoice",
+          () => {
+            setPanel("invoice");
+          },
+          !directoryEmpty,
+          directoryEmpty ? "sup.needFirst" : null,
+        )}
         {toolButton(
           "pur.payment",
           () => {
             setOverlay("payment");
           },
           selected !== null,
+          directoryEmpty ? "sup.needFirst" : null,
         )}
         {toolButton(
           "sup.statement",
@@ -146,6 +170,7 @@ export function SuppliersModule(): ReactElement {
             setOverlay("statement");
           },
           selected !== null,
+          directoryEmpty ? "sup.needFirst" : null,
         )}
       </div>
 

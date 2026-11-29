@@ -16,6 +16,7 @@ import { useCatalogSearch } from "@/hooks/use-catalog-search";
 import { QuickProductPalette } from "@/features/pos/QuickProductPalette";
 import { QuickProductsConfigModal } from "@/features/pos/QuickProductsConfigModal";
 import { MatrixGridPanel } from "@/components/pos/MatrixGridPanel";
+import { StoreSetupChecklist } from "@/components/pos/StoreSetupChecklist";
 import { useQuickProductsStore } from "@/stores/quick-products-store";
 import { ipcGetStock } from "@/lib/ipc";
 import {
@@ -364,6 +365,7 @@ export function ProductDiscovery(): ReactElement {
                 ? t(locale, "search.catalogEmpty")
                 : t(locale, "search.noResults")}
             </p>
+            {searchQuery.trim() === "" && <StoreSetupChecklist />}
           </div>
         )}
         <div className="grid grid-cols-2 gap-2 xl:grid-cols-3">

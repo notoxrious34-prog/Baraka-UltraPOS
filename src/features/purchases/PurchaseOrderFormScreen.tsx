@@ -1,5 +1,5 @@
 /**
- * BC creation screen (TASK-BRK-011): supplier (selected or pasted),
+ * BC creation screen (TASK-BRK-011): supplier (selected or picked via SupplierPicker),
  * warehouse, and lines fed by the existing catalog search bridge
  * (ipcSearchCatalog — the POS discovery pattern reused, not reimplemented).
  * Submitting allocates a gapless DRAFT purchase order with zero side effects.
@@ -20,6 +20,7 @@ import {
   toLineInputs,
   type PurchaseRow,
 } from "@/lib/purchase-lines";
+import { SupplierPicker } from "@/features/suppliers/SupplierPicker";
 
 /** Shared editable purchase-lines editor (BC/BR/FF forms reuse it). */
 export function PurchaseLinesEditor({
@@ -196,7 +197,6 @@ export function PurchaseOrderFormScreen({ token, supplierId }: Props): ReactElem
   const defaultWarehouse = useSessionStore((state) => state.warehouse);
   const loadWarehouses = useSessionStore((state) => state.loadWarehouses);
   const [rows, setRows] = useState<PurchaseRow[]>([]);
-  const [pasted, setPasted] = useState("");
   const [warehouseId, setWarehouseId] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -208,7 +208,7 @@ export function PurchaseOrderFormScreen({ token, supplierId }: Props): ReactElem
     }
   }, [warehouses.length, loadWarehouses]);
 
-  const resolvedSupplier = supplierId ?? pasted.trim();
+  const resolvedSupplier = supplierId ?? "";
   const activeWarehouse =
     warehouseId !== "" ? warehouseId : (defaultWarehouse?.id ?? "");
 
@@ -251,16 +251,7 @@ export function PurchaseOrderFormScreen({ token, supplierId }: Props): ReactElem
   return (
     <div className="flex flex-col gap-3">
       <h4 className="text-sm font-black">{t(locale, "pur.order")}</h4>
-      {supplierId === null && (
-        <input
-          value={pasted}
-          onChange={(event) => {
-            setPasted(event.target.value);
-          }}
-          placeholder={`${t(locale, "sup.idLabel")} — ${t(locale, "pur.optionalId")}`}
-          className="h-9 rounded-lg border border-slate-300 bg-white px-2 font-mono text-xs font-bold outline-none dark:border-slate-700 dark:bg-slate-800"
-        />
-      )}
+      {supplierId === null && <SupplierPicker token={token} />}
       <select
         value={activeWarehouse}
         onChange={(event) => {

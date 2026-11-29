@@ -18,6 +18,7 @@ import {
 import type { PurchaseDocumentView } from "@/types/supplier";
 import { toLineInputs, type PurchaseRow } from "@/lib/purchase-lines";
 import { PurchaseLinesEditor } from "@/features/purchases/PurchaseOrderFormScreen";
+import { SupplierPicker } from "@/features/suppliers/SupplierPicker";
 
 interface Props {
   token: string;
@@ -30,7 +31,6 @@ export function SupplierInvoiceFormScreen({ token, supplierId }: Props): ReactEl
   const defaultWarehouse = useSessionStore((state) => state.warehouse);
   const loadWarehouses = useSessionStore((state) => state.loadWarehouses);
   const [rows, setRows] = useState<PurchaseRow[]>([]);
-  const [pasted, setPasted] = useState("");
   const [brId, setBrId] = useState("");
   const [warehouseId, setWarehouseId] = useState("");
   const [totalText, setTotalText] = useState("");
@@ -44,7 +44,7 @@ export function SupplierInvoiceFormScreen({ token, supplierId }: Props): ReactEl
     }
   }, [warehouses.length, loadWarehouses]);
 
-  const resolvedSupplier = supplierId ?? pasted.trim();
+  const resolvedSupplier = supplierId ?? "";
   const activeWarehouse = warehouseId !== "" ? warehouseId : (defaultWarehouse?.id ?? "");
 
   const submit = async (): Promise<void> => {
@@ -100,16 +100,7 @@ export function SupplierInvoiceFormScreen({ token, supplierId }: Props): ReactEl
   return (
     <div className="flex flex-col gap-3">
       <h4 className="text-sm font-black">{t(locale, "pur.invoice")}</h4>
-      {supplierId === null && (
-        <input
-          value={pasted}
-          onChange={(event) => {
-            setPasted(event.target.value);
-          }}
-          placeholder={`${t(locale, "sup.idLabel")} — ${t(locale, "pur.optionalId")}`}
-          className="h-9 rounded-lg border border-slate-300 bg-white px-2 font-mono text-xs font-bold outline-none dark:border-slate-700 dark:bg-slate-800"
-        />
-      )}
+      {supplierId === null && <SupplierPicker token={token} />}
       <input
         value={brId}
         onChange={(event) => {

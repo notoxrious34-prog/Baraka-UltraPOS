@@ -6,7 +6,7 @@
 
 import type { ReactElement } from "react";
 import { t } from "@/lib/i18n";
-import { formatMoney } from "@/lib/money";
+import { formatMoneySafe } from "@/lib/money";
 import type { CustomerDetail, Locale } from "@/types/pos";
 import { useSessionStore } from "@/stores/session-store";
 import { CustomerStatementTable } from "@/features/customers/CustomerStatementTable";
@@ -19,14 +19,6 @@ interface CustomerDossierPaneProps {
   onEdit: () => void;
   onDelete: () => void;
   onNew: () => void;
-}
-
-function fmtAmount(centimes: string, locale: Locale): string {
-  try {
-    return formatMoney(centimes, locale);
-  } catch {
-    return "…";
-  }
 }
 
 function HudCard(props: {
@@ -104,7 +96,7 @@ export function CustomerDossierPane(props: CustomerDossierPaneProps): ReactEleme
       : detail.credit_policy === "DISABLED"
         ? t(locale, "customers.blocked")
         : detail.credit_limit_centimes !== null
-          ? fmtAmount(detail.credit_limit_centimes, locale)
+          ? formatMoneySafe(detail.credit_limit_centimes, locale)
           : "—";
   return (
     <section className="flex min-h-0 min-w-0 flex-1 flex-col gap-4 overflow-y-auto p-4">
@@ -141,13 +133,13 @@ export function CustomerDossierPane(props: CustomerDossierPaneProps): ReactEleme
       <div className="flex shrink-0 flex-wrap gap-2">
         <HudCard
           label={t(locale, "customers.balanceDue")}
-          value={fmtAmount(detail.current_balance_centimes, locale)}
+          value={formatMoneySafe(detail.current_balance_centimes, locale)}
           alert={debtor}
         />
         <HudCard label={t(locale, "customers.creditLimit")} value={limitText} alert={false} />
         <HudCard
           label={t(locale, "customers.availableCredit")}
-          value={remaining !== null ? fmtAmount(remaining, locale) : "—"}
+          value={remaining !== null ? formatMoneySafe(remaining, locale) : "—"}
           alert={false}
         />
       </div>

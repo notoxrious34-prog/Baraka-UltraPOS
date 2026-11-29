@@ -7,7 +7,7 @@
 
 import type { ReactElement } from "react";
 import { t } from "@/lib/i18n";
-import { formatMoney } from "@/lib/money";
+import { formatMoneySafe } from "@/lib/money";
 import { formatInstant } from "@/lib/datetime";
 import type { Locale } from "@/types/pos";
 import type { DocumentSummaryWireDto } from "@/lib/ipc";
@@ -24,14 +24,6 @@ interface DocumentTableProps {
   selectedId: string | null;
   onSelect: (id: string) => void;
   loading: boolean;
-}
-
-function fmtAmount(centimes: string, locale: Locale): string {
-  try {
-    return formatMoney(centimes, locale);
-  } catch {
-    return "…";
-  }
 }
 
 export function DocumentTable(props: DocumentTableProps): ReactElement {
@@ -108,7 +100,7 @@ export function DocumentTable(props: DocumentTableProps): ReactElement {
                 </td>
                 <td className="whitespace-nowrap px-2 py-2 text-end">
                   <bdi dir="ltr" className="font-mono font-bold tabular-nums">
-                    {fmtAmount(row.total_ttc_centimes, locale)}
+                    {formatMoneySafe(row.total_ttc_centimes, locale)}
                   </bdi>
                 </td>
                 <td className="whitespace-nowrap px-2 py-2 text-end">

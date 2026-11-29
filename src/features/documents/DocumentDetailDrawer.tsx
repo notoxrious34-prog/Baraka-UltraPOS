@@ -24,7 +24,7 @@ import {
   ticketArgsFromWire,
   type TicketPrintStrings,
 } from "@/features/tickets/graphique-ticket";
-import { formatMoney, formatQty } from "@/lib/money";
+import { formatMoneySafe, formatQty } from "@/lib/money";
 import { formatInstant } from "@/lib/datetime";
 import { creditEquationFromDocument } from "@/lib/credit-equation";
 import { formatWireColisage } from "@/lib/colisage";
@@ -44,14 +44,6 @@ interface DocumentDetailDrawerProps {
   token: string;
   document: DocumentSummaryWireDto;
   onClose: () => void;
-}
-
-function fmtAmount(centimes: string, locale: Locale): string {
-  try {
-    return formatMoney(centimes, locale);
-  } catch {
-    return "…";
-  }
 }
 
 function fmtQty(micro: string): string {
@@ -188,29 +180,29 @@ export function DocumentA4Sheet(props: {
                 {item.discounted_unit_price_centimes !== null &&
                 item.discounted_unit_price_centimes !== item.unit_price_centimes ? (
                   <bdi dir="ltr" className="a4-num">
-                    <s>{fmtAmount(item.unit_price_centimes, locale)}</s>{" "}
-                    {fmtAmount(item.discounted_unit_price_centimes, locale)}
+                    <s>{formatMoneySafe(item.unit_price_centimes, locale)}</s>{" "}
+                    {formatMoneySafe(item.discounted_unit_price_centimes, locale)}
                     <span className="a4-badge">
                       {t(locale, "documents.perUnitDiscount")}{" "}
                       <bdi dir="ltr">
-                        {fmtAmount(item.discount_per_unit_centimes ?? "0", locale)}
+                        {formatMoneySafe(item.discount_per_unit_centimes ?? "0", locale)}
                       </bdi>
                     </span>
                   </bdi>
                 ) : (
                   <bdi dir="ltr" className="a4-num">
-                    {fmtAmount(item.unit_price_centimes, locale)}
+                    {formatMoneySafe(item.unit_price_centimes, locale)}
                   </bdi>
                 )}
               </td>
               <td>
                 <bdi dir="ltr" className="a4-num">
-                  {fmtAmount(item.line_tva_centimes, locale)}
+                  {formatMoneySafe(item.line_tva_centimes, locale)}
                 </bdi>
               </td>
               <td>
                 <bdi dir="ltr" className="a4-num">
-                  {fmtAmount(item.line_ttc_centimes, locale)}
+                  {formatMoneySafe(item.line_ttc_centimes, locale)}
                 </bdi>
               </td>
             </tr>
@@ -221,19 +213,19 @@ export function DocumentA4Sheet(props: {
         <p>
           {t(locale, "documents.detailsSubtotal")}:{" "}
           <bdi dir="ltr" className="a4-num">
-            {fmtAmount(doc.subtotal_ht_centimes, locale)}
+            {formatMoneySafe(doc.subtotal_ht_centimes, locale)}
           </bdi>
         </p>
         <p>
           {t(locale, "documents.detailsTaxTotal")}:{" "}
           <bdi dir="ltr" className="a4-num">
-            {fmtAmount(doc.tva_total_centimes, locale)}
+            {formatMoneySafe(doc.tva_total_centimes, locale)}
           </bdi>
         </p>
         <p>
           {t(locale, "documents.total")}:{" "}
           <bdi dir="ltr" className="a4-num">
-            {fmtAmount(doc.total_ttc_centimes, locale)}
+            {formatMoneySafe(doc.total_ttc_centimes, locale)}
           </bdi>
         </p>
         {(() => {
@@ -244,26 +236,26 @@ export function DocumentA4Sheet(props: {
               <p>
                 {t(locale, "ticket.ancienSolde")}:{" "}
                 <bdi dir="ltr" className="a4-num">
-                  {fmtAmount(equation.ancien, locale)}
+                  {formatMoneySafe(equation.ancien, locale)}
                 </bdi>
               </p>
               <p>
                 {t(locale, "ticket.montantDocument")}:{" "}
                 <bdi dir="ltr" className="a4-num">
-                  {fmtAmount(equation.montant, locale)}
+                  {formatMoneySafe(equation.montant, locale)}
                 </bdi>
               </p>
               <p>
                 {t(locale, "ticket.versement")}:{" "}
                 <bdi dir="ltr" className="a4-num">
-                  {fmtAmount(equation.versement, locale)}
+                  {formatMoneySafe(equation.versement, locale)}
                 </bdi>
               </p>
               <p>
                 <strong>
                   {t(locale, "ticket.nouveauSolde")}:{" "}
                   <bdi dir="ltr" className="a4-num">
-                    {fmtAmount(equation.nouveau, locale)}
+                    {formatMoneySafe(equation.nouveau, locale)}
                   </bdi>
                 </strong>
               </p>
@@ -358,33 +350,33 @@ export function DocumentDetailsView(props: {
                     item.discounted_unit_price_centimes !== item.unit_price_centimes ? (
                       <>
                         <s className="font-mono tabular-nums text-slate-500 dark:text-slate-400">
-                          <bdi dir="ltr">{fmtAmount(item.unit_price_centimes, locale)}</bdi>
+                          <bdi dir="ltr">{formatMoneySafe(item.unit_price_centimes, locale)}</bdi>
                         </s>{" "}
                         <bdi dir="ltr" className="font-mono font-bold tabular-nums">
-                          {fmtAmount(item.discounted_unit_price_centimes, locale)}
+                          {formatMoneySafe(item.discounted_unit_price_centimes, locale)}
                         </bdi>
                         <span className="block text-[10px] font-bold text-emerald-700 dark:text-emerald-300">
                           {t(locale, "documents.perUnitDiscount")}{" "}
                           <bdi dir="ltr" className="font-mono tabular-nums">
-                            {fmtAmount(item.discount_per_unit_centimes ?? "0", locale)}
+                            {formatMoneySafe(item.discount_per_unit_centimes ?? "0", locale)}
                           </bdi>
                         </span>
                       </>
                     ) : (
                       <bdi dir="ltr" className="font-mono tabular-nums">
-                        {fmtAmount(item.unit_price_centimes, locale)}
+                        {formatMoneySafe(item.unit_price_centimes, locale)}
                       </bdi>
                     )}
                     <span className="block text-[10px] text-slate-500">
                       {t(locale, "documents.colLineTva")}{" "}
                       <bdi dir="ltr" className="font-mono tabular-nums">
-                        {fmtAmount(item.line_tva_centimes, locale)}
+                        {formatMoneySafe(item.line_tva_centimes, locale)}
                       </bdi>
                     </span>
                   </td>
                   <td className="py-1">
                     <bdi dir="ltr" className="font-mono font-bold tabular-nums">
-                      {fmtAmount(item.line_ttc_centimes, locale)}
+                      {formatMoneySafe(item.line_ttc_centimes, locale)}
                     </bdi>
                   </td>
                 </tr>
@@ -408,7 +400,7 @@ export function DocumentDetailsView(props: {
                 {payment.method_code}
               </bdi>
               <bdi dir="ltr" className="font-mono tabular-nums">
-                {fmtAmount(payment.amount_centimes, locale)}
+                {formatMoneySafe(payment.amount_centimes, locale)}
               </bdi>
             </li>
           ))}
@@ -422,31 +414,31 @@ export function DocumentDetailsView(props: {
         <div className="flex items-center justify-between">
           <span className="font-bold text-slate-500">{t(locale, "documents.detailsSubtotal")}</span>
           <bdi dir="ltr" className="font-mono tabular-nums">
-            {fmtAmount(doc.subtotal_ht_centimes, locale)}
+            {formatMoneySafe(doc.subtotal_ht_centimes, locale)}
           </bdi>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-bold text-slate-500">{t(locale, "documents.detailsTaxTotal")}</span>
           <bdi dir="ltr" className="font-mono tabular-nums">
-            {fmtAmount(doc.tva_total_centimes, locale)}
+            {formatMoneySafe(doc.tva_total_centimes, locale)}
           </bdi>
         </div>
         <div className="flex items-center justify-between text-sm">
           <span className="font-black">{t(locale, "documents.total")}</span>
           <bdi dir="ltr" className="font-mono text-xl font-black tabular-nums">
-            {fmtAmount(doc.total_ttc_centimes, locale)}
+            {formatMoneySafe(doc.total_ttc_centimes, locale)}
           </bdi>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-bold text-slate-500">{t(locale, "documents.detailsPaid")}</span>
           <bdi dir="ltr" className="font-mono tabular-nums">
-            {fmtAmount(doc.paid_amount_centimes, locale)}
+            {formatMoneySafe(doc.paid_amount_centimes, locale)}
           </bdi>
         </div>
         <div className="flex items-center justify-between">
           <span className="font-bold text-slate-500">{t(locale, "documents.detailsChange")}</span>
           <bdi dir="ltr" className="font-mono tabular-nums">
-            {fmtAmount(doc.change_amount_centimes, locale)}
+            {formatMoneySafe(doc.change_amount_centimes, locale)}
           </bdi>
         </div>
       </section>

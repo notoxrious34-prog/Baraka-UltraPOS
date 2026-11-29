@@ -53,6 +53,19 @@ export function formatMoney(centimesStr: string, locale: "ar-DZ" | "fr-DZ"): str
 }
 
 /**
+ * Total-safe money for screen lists (TASK-BRK-141): the six local
+ * `fmtAmount` twins collapsed here. Returns "…" on malformed input
+ * instead of throwing into the render tree.
+ */
+export function formatMoneySafe(centimesStr: string, locale: "ar-DZ" | "fr-DZ"): string {
+  try {
+    return formatMoney(centimesStr, locale);
+  } catch {
+    return "…";
+  }
+}
+
+/**
  * Format micro string -> trimmed decimal (`"25000"` -> `"2.5"`, `"10000"` -> `"1"`).
  * Throws on non-canonical input.
  */

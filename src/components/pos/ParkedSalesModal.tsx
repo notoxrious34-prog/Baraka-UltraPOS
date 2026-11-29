@@ -17,9 +17,9 @@ import {
   type DocumentSummaryWireDto,
 } from "@/lib/ipc";
 import { t, translateBackendError } from "@/lib/i18n";
-import { formatMoney } from "@/lib/money";
+import { formatMoneySafe } from "@/lib/money";
 import { ModalShell } from "@/components/pos/modals/ModalShell";
-import type { ActiveCustomer, CartLine, Locale } from "@/types/pos";
+import type { ActiveCustomer, CartLine } from "@/types/pos";
 
 const SEARCH_INPUT_ID = "pos-search-input";
 
@@ -28,14 +28,6 @@ function focusSearch(): void {
   if (element instanceof HTMLInputElement) {
     element.focus();
     element.select();
-  }
-}
-
-function fmtAmount(centimes: string, locale: Locale): string {
-  try {
-    return formatMoney(centimes, locale);
-  } catch {
-    return "…";
   }
 }
 
@@ -227,7 +219,7 @@ export function ParkedSalesModal(): ReactElement {
                 <p className="truncate text-sm font-extrabold">{draft.document_number}</p>
                 <p className="text-xs text-ink-muted">
                   {draft.items_count} {t(locale, "parked.itemCount")} ·{" "}
-                  {fmtAmount(draft.total_ttc_centimes, locale)}
+                  {formatMoneySafe(draft.total_ttc_centimes, locale)}
                 </p>
                 {draft.party_name !== null && (
                   <p className="truncate text-xs text-ink-muted">{draft.party_name}</p>

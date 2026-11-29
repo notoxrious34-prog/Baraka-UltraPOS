@@ -108,8 +108,9 @@ describe("module surface", () => {
     expect(MODULE_SRC).toContain("status: status");
   });
 
-  it("table formats amounts with formatMoney, bdi isolation, and tabular figures", () => {
-    expect(TABLE_SRC).toContain("formatMoney(");
+  it("table formats amounts with formatMoneySafe, bdi isolation, and tabular figures", () => {
+    expect(TABLE_SRC).toContain("formatMoneySafe(");
+    expect(TABLE_SRC).not.toContain("function fmtAmount(");
     expect(TABLE_SRC).toContain('<bdi dir="ltr"');
     expect(TABLE_SRC).toContain("tabular-nums");
     expect(TABLE_SRC).toContain("total_ttc_centimes");

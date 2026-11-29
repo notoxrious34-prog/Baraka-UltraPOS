@@ -6,7 +6,7 @@
 
 import type { ReactElement } from "react";
 import { t } from "@/lib/i18n";
-import { formatMoney } from "@/lib/money";
+import { formatMoneySafe } from "@/lib/money";
 import type { Locale } from "@/types/pos";
 import { useSessionStore } from "@/stores/session-store";
 import { isDebtor, type CustomerFilter } from "@/features/customers/customer-helpers";
@@ -41,14 +41,6 @@ function policyClass(policy: DirectoryRow["creditPolicy"]): string {
     return "bg-sky-100 text-sky-800 dark:bg-sky-900/40 dark:text-sky-200";
   }
   return "bg-slate-200 text-slate-700 dark:bg-slate-700 dark:text-slate-200";
-}
-
-function fmtAmount(centimes: string, locale: Locale): string {
-  try {
-    return formatMoney(centimes, locale);
-  } catch {
-    return "…";
-  }
 }
 
 export function CustomerListPane(props: CustomerListPaneProps): ReactElement {
@@ -153,7 +145,7 @@ export function CustomerListPane(props: CustomerListPaneProps): ReactElement {
                           debtor ? "text-amber-600 dark:text-amber-400" : "text-slate-500"
                         }`}
                       >
-                        {fmtAmount(row.balanceCentimes, locale)}
+                        {formatMoneySafe(row.balanceCentimes, locale)}
                       </bdi>
                     )}
                   </div>

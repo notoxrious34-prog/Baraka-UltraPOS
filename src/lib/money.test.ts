@@ -5,7 +5,12 @@
  */
 
 import { describe, expect, it } from "vitest";
-import { isZeroCentimes, parseMoneyToCentimes, parseQtyToMicro } from "@/lib/money";
+import {
+  formatMoneySafe,
+  isZeroCentimes,
+  parseMoneyToCentimes,
+  parseQtyToMicro,
+} from "@/lib/money";
 
 describe("parseMoneyToCentimes", () => {
   it("converts plain integers to centimes", () => {
@@ -79,5 +84,19 @@ describe("isZeroCentimes", () => {
   it("treats malformed input as non-zero (fail-visible, never throws)", () => {
     expect(isZeroCentimes("")).toBe(false);
     expect(isZeroCentimes("abc")).toBe(false);
+  });
+});
+
+describe("formatMoneySafe (BRK-141)", () => {
+  it("matches formatMoney output on canonical input", () => {
+    expect(formatMoneySafe("125000", "fr-DZ")).toBe("1 250,00 DZD");
+    expect(formatMoneySafe("125000", "ar-DZ")).toBe("1 250,00 د.ج");
+    expect(formatMoneySafe("-54286", "fr-DZ")).toBe("-542,86 DZD");
+  });
+
+  it("returns an ellipsis instead of throwing on malformed input", () => {
+    expect(formatMoneySafe("", "fr-DZ")).toBe("…");
+    expect(formatMoneySafe("abc", "fr-DZ")).toBe("…");
+    expect(formatMoneySafe("12.5", "fr-DZ")).toBe("…");
   });
 });

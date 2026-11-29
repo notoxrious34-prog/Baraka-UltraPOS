@@ -6,7 +6,7 @@
 import { useEffect, useState, type ReactElement } from "react";
 import { t, translateBackendError } from "@/lib/i18n";
 import { ipcGetStatement } from "@/lib/ipc";
-import { formatMoney } from "@/lib/money";
+import { formatMoneySafe } from "@/lib/money";
 import { formatInstant } from "@/lib/datetime";
 import type { Locale, StatementEntry } from "@/types/pos";
 
@@ -14,14 +14,6 @@ interface CustomerStatementTableProps {
   locale: Locale;
   token: string;
   customerId: string;
-}
-
-function fmtAmount(centimes: string, locale: Locale): string {
-  try {
-    return formatMoney(centimes, locale);
-  } catch {
-    return "…";
-  }
 }
 
 export function CustomerStatementTable(props: CustomerStatementTableProps): ReactElement {
@@ -110,17 +102,17 @@ export function CustomerStatementTable(props: CustomerStatementTableProps): Reac
                     </td>
                     <td className="px-2 py-1.5 text-end">
                       <bdi dir="ltr" className="font-mono tabular-nums">
-                        {isDebit ? fmtAmount(entry.amount_centimes, locale) : "—"}
+                        {isDebit ? formatMoneySafe(entry.amount_centimes, locale) : "—"}
                       </bdi>
                     </td>
                     <td className="px-2 py-1.5 text-end">
                       <bdi dir="ltr" className="font-mono tabular-nums">
-                        {isDebit ? "—" : fmtAmount(entry.amount_centimes, locale)}
+                        {isDebit ? "—" : formatMoneySafe(entry.amount_centimes, locale)}
                       </bdi>
                     </td>
                     <td className="px-2 py-1.5 text-end">
                       <bdi dir="ltr" className="font-mono font-bold tabular-nums">
-                        {fmtAmount(entry.balance_after_centimes, locale)}
+                        {formatMoneySafe(entry.balance_after_centimes, locale)}
                       </bdi>
                     </td>
                   </tr>

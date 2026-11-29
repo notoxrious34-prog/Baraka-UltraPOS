@@ -4,7 +4,7 @@
  */
 
 import type { ReactElement } from "react";
-import { t, type I18nKey } from "@/lib/i18n";
+import { aboutVersionLine, t, type I18nKey } from "@/lib/i18n";
 import type { Locale } from "@/types/pos";
 import { QUALITY_STATUS, type QualityModule } from "@/lib/quality-status";
 import barakaLogo from "@/assets/logo/baraka-logo.png";
@@ -34,7 +34,7 @@ export function AboutTab({ locale }: { locale: Locale }): ReactElement {
         {t(locale, "brand.tagline")}
       </p>
       <p className="rounded-full bg-slate-200 px-3 py-1 text-xs font-bold text-slate-700 dark:bg-slate-700 dark:text-slate-200">
-        {t(locale, "about.version")}
+        {aboutVersionLine(locale)}
       </p>
       <p className="max-w-sm text-xs text-slate-500 dark:text-slate-400">
         {t(locale, "about.offline")}

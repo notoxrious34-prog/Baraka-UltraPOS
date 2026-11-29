@@ -11,7 +11,7 @@ const fr = {
   "app.subtitle": "Quincaillerie Générale — Hors-ligne",
   "brand.tagline": "Système Baraka de gestion des ventes et du stock",
   "settings.tabAbout": "À propos",
-  "about.version": "Version 1.0.0 — moteur unifié hors-ligne",
+  "about.version": "Version {version} — moteur unifié hors-ligne",
   "about.offline": "Caisse, stock et crédit 100% hors-ligne — vos données restent dans le magasin.",
   "about.copyright": "© 2026 Baraka — Tous droits réservés",
   "quality.title": "État qualité vérifié",
@@ -1475,7 +1475,7 @@ const ar: Record<I18nKey, string> = {
   "app.subtitle": "مواد البناء — يعمل دون إنترنت",
   "brand.tagline": "نظام بركة لإدارة المبيعات والمخزون",
   "settings.tabAbout": "حول",
-  "about.version": "الإصدار 1.0.0 — محرك موحد دون إنترنت",
+  "about.version": "الإصدار {version} — محرك موحد دون إنترنت",
   "about.offline": "الصندوق والمخزون والآجل دون إنترنت تماما — بياناتكم تبقى في المتجر.",
   "about.copyright": "© 2026 بركة — جميع الحقوق محفوظة",
   "quality.title": "حالة الجودة المتحقق منها",
@@ -2930,6 +2930,20 @@ const dictionaries: Record<Locale, Record<I18nKey, string>> = {
 /** Translate a UI key for the active locale. */
 export function t(locale: Locale, key: I18nKey): string {
   return dictionaries[locale][key];
+}
+
+/**
+ * About-screen version line (TASK-BRK-138 / PROP-04). The version is
+ * injected at build time from package.json (`__APP_VERSION__`) — never
+ * hardcoded here again. Falls back to a dev marker when the define is
+ * absent (e.g. a test runner ignoring vite.config.ts).
+ */
+export function aboutVersionLine(locale: Locale): string {
+  const injected: unknown =
+    typeof __APP_VERSION__ === "string" && __APP_VERSION__ !== ""
+      ? __APP_VERSION__
+      : "0.0.0-dev";
+  return t(locale, "about.version").replace("{version}", String(injected));
 }
 
 const frErrors: Record<string, string> = {

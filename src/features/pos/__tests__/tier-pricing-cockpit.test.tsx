@@ -12,6 +12,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { CustomerTierBadge } from "@/components/pos/CustomerTierBadge";
 import { CartTableView } from "@/components/pos/CartTable";
 import { AboutTab } from "@/features/settings/AboutTab";
+import { aboutVersionLine } from "@/lib/i18n";
+import pkg from "../../../../package.json";
 import { isLineTierPriced, lineUnitPriceCentimes } from "@/stores/cart-store";
 import type { CartLine } from "@/types/pos";
 
@@ -210,10 +212,11 @@ describe("CartTableView tier and Margin Guard pills", () => {
 });
 
 describe("AboutTab brand showcase", () => {
-  it("renders the official logo and version 1.0.0", () => {
+  it("renders the official logo and the unified package version", () => {
     const html = renderToStaticMarkup(<AboutTab locale="fr-DZ" />);
     expect(html).toContain("baraka-logo.png");
-    expect(html).toContain("1.0.0");
+    expect(html).toContain(pkg.version as string);
+    expect(html).toContain(aboutVersionLine("fr-DZ"));
     expect(html).toContain("Baraka UltraPOS");
   });
 });

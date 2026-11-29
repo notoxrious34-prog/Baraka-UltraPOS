@@ -39,6 +39,8 @@ use baraka_infrastructure::printing::transport_router::RoutingPrinterTransport;
 use baraka_infrastructure::printing::worker_thread::{spawn_print_worker, WorkerDeps};
 use tauri::Manager;
 
+mod instance_lock;
+
 /// Upper bound for worker-thread join during shutdown.
 const SHUTDOWN_JOIN_TIMEOUT: Duration = Duration::from_secs(10);
 
@@ -76,17 +78,38 @@ pub fn run() {
     let stop_for_setup = Arc::clone(&worker_stop);
     let worker_handle_cell: Arc<Mutex<Option<JoinHandle<()>>>> = Arc::new(Mutex::new(None));
     let handle_cell = Arc::clone(&worker_handle_cell);
-    tauri::Builder::default()
-        .manage(Arc::clone(&worker_stop))
+    // BRK-136: the instance channel is decided BEFORE the builder exists.
+    // A `BARAKA_DATA_DIR` override (training sandbox / isolated inspection)
+    // must never join the production single-instance channel: it claims a
+    // private lock file inside its own directory (clean exit(0) on a live
+    // same-directory rival, self-healing on stale locks). Production keeps
+    // the plugin channel: a second launch focuses the existing window.
+    let override_requested =
+        instance_lock::is_override_requested(std::env::var_os(DATA_DIR_ENV).as_deref());
+    if override_requested {
+        if let Some(raw) = std::env::var_os(DATA_DIR_ENV) {
+            if let Some(text) = raw.to_str() {
+                let dir =
+                    std::path::Path::new(text.trim_matches(|c: char| c.is_ascii_whitespace()));
+                instance_lock::ensure_single_override_instance(dir);
+            }
+        }
+    }
+    let builder = tauri::Builder::default().manage(Arc::clone(&worker_stop));
+    let builder = if override_requested {
+        builder
+    } else {
         // BRK-069: single-instance guard — a second launch focuses the
         // existing main window instead of starting a rival instance.
-        .plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
+        builder.plugin(tauri_plugin_single_instance::init(|app, _args, _cwd| {
             if let Some(window) = app.get_webview_window("main") {
                 let _ = window.show();
                 let _ = window.unminimize();
                 let _ = window.set_focus();
             }
         }))
+    };
+    builder
         // Auto-update (GitHub Releases): signature-checked, dialog-free —
         // all UX lives in the Settings Update Center.
         .plugin(tauri_plugin_updater::Builder::new().build())

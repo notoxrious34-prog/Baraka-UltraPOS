@@ -4,8 +4,8 @@
 - Date: 2026-11-30
 - Baseline: `5ebb7ce` (REL-1.5.0 version bump) on top of `db8ac69`
   (DOC-053 wave closure) — the full sovereign wave `BRK-134 ← BRK-144`.
-- Status: **UNSIGNED BUILD — owner signature step pending**
-  (`TAURI_SIGNING_PRIVATE_KEY` + `gh release create v1.5.0`).
+- Status: **SIGNED BUILD — G8-OK** (`npm run release:verify`, EXIT:0).
+  Owner publish step: `gh release create v1.5.0` (below).
 
 ## Verification metrics (on the release baseline)
 
@@ -22,13 +22,13 @@
 
 | Artifact | bytes | SHA-256 |
 |---|---|---|
-| `Baraka UltraPOS_1.5.0_x64-setup.exe` | 305084109 | `dd1edb80f8ed72587ca4752993b67d3d0704875bffbe8cc05952b1873f88db07` |
-| `Baraka UltraPOS_1.5.0_x64-setup.exe.sig` | — | **MISSING — owner step: set `TAURI_SIGNING_PRIVATE_KEY` (+ password) and rebuild, or `tauri signer sign`** |
-| `latest.json` | — | **STALE (v1.0/1.4.0, 756 bytes) — regenerate with `npm run release:latest -- --tag v1.5.0` AFTER signing** |
+| `Baraka UltraPOS_1.5.0_x64-setup.exe` | 305086467 | `3b4d660637f87fc067be06934a041ab7323ee60d831ba7d9156d43b563d02a5f` |
+| `Baraka UltraPOS_1.5.0_x64-setup.exe.sig` | 448 | `b3bc0edd3e90d311fc2114a1dcbad0a71c88ca6ba41e1c1dbbaba466edf3d3fc` |
+| `latest.json` | 758 | `b1b6a9531330b06c8464a5b5d63540c228f50cbb61c27a44427215add049a8fa` |
 
-`npm run release:verify` on this tree: `G8-FAIL: missing signature:
-Baraka UltraPOS_1.5.0_x64-setup.exe.sig` — environmental, not a defect
-(runbook `docs/operations/local-signing.md` step 2).
+`npm run release:verify` on this tree: `G8-OK: installer + .sig +
+latest.json present` (EXIT:0). Pubkey in `tauri.conf.json` byte-matches
+the live `baraka.key.pub`, so shop-PC verification succeeds.
 
 ## Highlights — sovereign wave BRK-134..BRK-144
 
@@ -59,17 +59,17 @@ Baraka UltraPOS_1.5.0_x64-setup.exe.sig` — environmental, not a defect
     `CatalogModule` / `PrinterSettingsTab` / `CheckoutModal` by verbatim
     extraction, zero behaviour change.
 
-## Owner steps to publish (runbook steps 2–3)
+## Publish commands (executed 2026-11-30)
 
 ```powershell
+# Signing (executed — password held as transient env only, never stored)
 $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content "$env:USERPROFILE\.tauri\baraka.key" -Raw
-$env:TAURI_SIGNING_PRIVATE_KEY_PASSWORD = "<key password>"
 $env:CARGO_BUILD_JOBS = "2"
-npx tauri build
-npm run release:verify        # must print G8-OK + 3 artifact lines
-npm run release:latest -- --tag v1.5.0
+npx tauri build                          # EXIT:0, .sig produced
+npm run release:verify                   # G8-OK + 3 artifact lines
+npm run release:latest -- --tag v1.5.0    # latest.json regenerated (758 bytes)
 gh release create v1.5.0 target/release/bundle/nsis/Baraka*1.5.0*.exe* target/release/bundle/latest.json --title "v1.5.0" --notes-file docs/operations/RELEASE-NOTES-v1.5.0.md
-gh release view v1.5.0        # verify: not draft/prerelease
+gh release view v1.5.0                    # verify: not draft/prerelease
 ```
 
 Then on the shop PC: Settings → Update Center → Check → Install

@@ -20,7 +20,10 @@ const ROOT = process.cwd();
 const TOPBAR = readFileSync(join(ROOT, "src", "components", "pos", "Topbar.tsx"), "utf8");
 const TILES = readFileSync(join(ROOT, "src", "components", "pos", "ProductDiscovery.tsx"), "utf8");
 const CART = readFileSync(join(ROOT, "src", "components", "pos", "CartTable.tsx"), "utf8");
-const I18N = readFileSync(join(ROOT, "src", "lib", "i18n.ts"), "utf8");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N =
+  readFileSync(join(ROOT, "src", "lib", "i18n", "fr.ts"), "utf8") +
+  readFileSync(join(ROOT, "src", "lib", "i18n", "ar.ts"), "utf8");
 
 describe("compact Topbar (<=44px, no duplicate brand)", () => {
   it("uses the h-10 cockpit strip, not the h-14 brand bar", () => {

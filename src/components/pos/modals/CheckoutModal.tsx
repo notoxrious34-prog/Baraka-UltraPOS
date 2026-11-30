@@ -21,7 +21,7 @@ import { usePosUiStore } from "@/stores/pos-ui-store";
 import { usePrivacyShieldStore } from "@/stores/privacy-shield-store";
 import { useSessionStore } from "@/stores/session-store";
 import { t, translateBackendError } from "@/lib/i18n";
-import { addBig, formatMoney, formatQty, isZeroCentimes, parseMoneyToCentimes } from "@/lib/money";
+import { addBig, formatMoney, formatQty, isZeroCentimes } from "@/lib/money";
 import { creditEquationFromDocument } from "@/lib/credit-equation";
 import {
   ipcCheckout,
@@ -30,12 +30,10 @@ import {
   getStoreIdentity,
   ipcGetPrinterSettings,
   ipcPrintTsplTicket,
-  type CheckoutLineWire,
-  type CheckoutPaymentWire,
   type PreviewTotalsWire,
   type StockShortageWarningWire,
 } from "@/lib/ipc";
-import type { CartLine, SaleReceipt } from "@/types/pos";
+import type { SaleReceipt } from "@/types/pos";
 import { resolveTicketPrintPath } from "@/lib/ticket-print-path";
 import { ModalShell } from "@/components/pos/modals/ModalShell";
 import { PrintStatusIndicator } from "@/components/pos/PrintStatusIndicator";
@@ -50,110 +48,16 @@ import {
   buildTicketPrintHtmlV2,
   printTicketDocument,
   ticketArgsFromWire,
-  type TicketPrintStrings,
 } from "@/features/tickets/graphique-ticket";
-import type { Locale } from "@/types/pos";
 
-/** Localised ticket chrome (FR/AR via the document language). */
-function ticketStrings(locale: Locale): TicketPrintStrings {
-  return {
-    title: t(locale, "ticket.title"),
-    reprintMark: t(locale, "ticket.reprintMark"),
-    designation: t(locale, "ticket.designation"),
-    cashier: t(locale, "ticket.cashier"),
-    qty: t(locale, "ticket.qty"),
-    price: t(locale, "ticket.price"),
-    total: t(locale, "ticket.total"),
-    subtotal: t(locale, "ticket.subtotal"),
-    discountTotal: t(locale, "ticket.discountTotal"),
-    tva: t(locale, "ticket.tva"),
-    grandTotal: t(locale, "ticket.grandTotal"),
-    paid: t(locale, "ticket.paid"),
-    change: t(locale, "ticket.change"),
-    payment: t(locale, "ticket.payment"),
-    footer: t(locale, "ticket.footer"),
-    depot: t(locale, "ticket.depot"),
-    discountBadge: t(locale, "ticket.discountBadge"),
-    article: t(locale, "ticket.article"),
-    qtyPrice: t(locale, "ticket.qtyPrice"),
-    ancienSolde: t(locale, "ticket.ancienSolde"),
-    montantDocument: t(locale, "ticket.montantDocument"),
-    versement: t(locale, "ticket.versement"),
-    nouveauSolde: t(locale, "ticket.nouveauSolde"),
-  };
-}
-
-function toCentimes(text: string): string {
-  if (text.trim() === "") {
-    return "0";
-  }
-  try {
-    return parseMoneyToCentimes(text);
-  } catch {
-    return "0";
-  }
-}
-
-function isValidAmount(text: string): boolean {
-  if (text.trim() === "") {
-    return true;
-  }
-  try {
-    parseMoneyToCentimes(text);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-function ttcToDisplay(ttcCentimes: string): string {
-  try {
-    const whole = BigInt(ttcCentimes) / 100n;
-    return whole.toString();
-  } catch {
-    return "0";
-  }
-}
-
-/** Cart lines on the wire (identical shape for preview and commit).
- * `line_discount_centimes` travels AS the typed per-unit F5 amount
- * (BRK-096: the edge, kernel, and storage all read it per unit) — mapped
- * through verbatim here, never reinterpreted. */
-function buildLineWires(lines: CartLine[]): CheckoutLineWire[] {
-  return lines.map((line) => {
-    const unit = line.units[line.unitIndex];
-    return {
-      product_id: line.productId,
-      unit_id: unit !== undefined ? unit.unitId : "",
-      quantity_micro: line.quantityMicro,
-      unit_price_centimes: null,
-      line_discount_centimes: line.lineDiscountCentimes,
-    };
-  });
-}
-
-/** Tender lines on the wire (identical shape for preview and commit). */
-function buildPaymentWires(
-  cash: string,
-  credit: string,
-  cheque: string,
-  card: string,
-): CheckoutPaymentWire[] {
-  const payments: CheckoutPaymentWire[] = [];
-  if (cash !== "0") {
-    payments.push({ payment_method: "CASH", amount_centimes: cash });
-  }
-  if (credit !== "0") {
-    payments.push({ payment_method: "CREDIT", amount_centimes: credit });
-  }
-  if (cheque !== "0") {
-    payments.push({ payment_method: "CHEQUE", amount_centimes: cheque });
-  }
-  if (card !== "0") {
-    payments.push({ payment_method: "CARD", amount_centimes: card });
-  }
-  return payments;
-}
+import {
+  buildLineWires,
+  buildPaymentWires,
+  isValidAmount,
+  ticketStrings,
+  toCentimes,
+  ttcToDisplay,
+} from "./checkout-helpers";
 
 export function CheckoutModal(): ReactElement {
   const locale = usePosUiStore((state) => state.locale);

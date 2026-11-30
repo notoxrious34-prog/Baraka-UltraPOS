@@ -17,7 +17,9 @@ declare const process: { cwd(): string };
 const ROOT = process.cwd();
 const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts), "utf8");
 
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 const MODAL_SRC = readSrc("src", "components", "common", "SafeDeleteModal.tsx");
 const CATALOG_SRC = readSrc("src", "features", "catalog", "CatalogModule.tsx");
 const EDIT_SRC = readSrc("src", "features", "catalog", "ProductEditModal.tsx");

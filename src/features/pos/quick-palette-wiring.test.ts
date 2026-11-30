@@ -27,10 +27,10 @@ const MODAL_SRC = readFileSync(
   join(process.cwd(), "src", "features", "pos", "QuickProductsConfigModal.tsx"),
   "utf8",
 );
-const I18N_SRC = readFileSync(
-  join(process.cwd(), "src", "lib", "i18n.ts"),
-  "utf8",
-);
+const I18N_SRC =
+  // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+  readFileSync(join(process.cwd(), "src", "lib", "i18n", "fr.ts"), "utf8") +
+  readFileSync(join(process.cwd(), "src", "lib", "i18n", "ar.ts"), "utf8");
 
 describe("palette wiring (TASK-DSN-069)", () => {
   it("hook intercepts Alt+Digit with preventDefault and dispatches the slot", () => {

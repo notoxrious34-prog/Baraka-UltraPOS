@@ -26,7 +26,9 @@ const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts
 
 const DRAWER_SRC = readSrc("src", "features", "documents", "DocumentDetailDrawer.tsx");
 const CSS_SRC = readSrc("src", "features", "documents", "document-print.css");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 const FULL_IDENTITY: A4Identity = {
   storeName: "SARL Baraka Commerce",

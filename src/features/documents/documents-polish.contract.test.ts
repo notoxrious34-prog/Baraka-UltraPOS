@@ -23,7 +23,8 @@ const STOCK = src("features", "stock", "StockMovementHistoryPane.tsx");
 const STATEMENT = src("features", "customers", "CustomerStatementTable.tsx");
 const UPDATE = src("features", "settings", "UpdateCenterTab.tsx");
 const DATETIME = src("lib", "datetime.ts");
-const I18N = src("lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N = src("lib", "i18n", "fr.ts") + src("lib", "i18n", "ar.ts");
 
 describe("PROP-05 unified instants + labelled filters (BRK-139)", () => {
   it("screen lists share the single formatInstant source", () => {

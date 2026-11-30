@@ -36,7 +36,9 @@ const IPC_SRC = [
   "ipc-reports.ts",
   "ipc-backups.ts",
 ].map((file) => readSrc("src", "lib", file)).join("\n");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 const CHECKOUT_SRC = readSrc("src", "components", "pos", "modals", "CheckoutModal.tsx");
 const DRAWER_SRC = readSrc("src", "features", "documents", "DocumentDetailDrawer.tsx");
 const NOTICE_SRC = readSrc("src", "features", "settings", "test-print-notice.ts");

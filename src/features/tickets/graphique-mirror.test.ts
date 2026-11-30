@@ -369,7 +369,8 @@ describe("label 9-char budget (preview == engine)", () => {
     expect(modal).toContain("SILENT_LABEL_BARCODE_DOTS = 280");
     expect(modal).toContain('data-testid="silent-label-too-wide"');
     expect(modal).toContain("tspl.labelTooWide");
-    const i18n = readSrc("src", "lib", "i18n.ts");
+    // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+    const i18n = readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
     expect(i18n).toContain('"tspl.labelTooWide": "Code-barres trop long');
     expect(i18n).toContain('"tspl.labelTooWide": "الرمز الشريطي طويل');
     expect(i18n).toContain('"ticket.depot": "Dépôt"');

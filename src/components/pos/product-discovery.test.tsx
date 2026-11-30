@@ -127,7 +127,10 @@ describe("resolveScanToCart", () => {
 });
 
 describe("scan-to-cart i18n and source contracts", () => {
-  const I18N_SRC = readFileSync(join(process.cwd(), "src", "lib", "i18n.ts"), "utf8");
+  // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+  const I18N_SRC =
+    readFileSync(join(process.cwd(), "src", "lib", "i18n", "fr.ts"), "utf8") +
+    readFileSync(join(process.cwd(), "src", "lib", "i18n", "ar.ts"), "utf8");
   const PANEL_SRC = readFileSync(
     join(process.cwd(), "src", "components", "pos", "ProductDiscovery.tsx"),
     "utf8",

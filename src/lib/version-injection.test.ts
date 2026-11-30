@@ -14,7 +14,10 @@ import pkg from "../../package.json";
 declare const process: { cwd(): string };
 
 const VITE_CONFIG = readFileSync(join(process.cwd(), "vite.config.ts"), "utf8");
-const I18N_SRC = readFileSync(join(process.cwd(), "src", "lib", "i18n.ts"), "utf8");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readFileSync(join(process.cwd(), "src", "lib", "i18n", "fr.ts"), "utf8") +
+  readFileSync(join(process.cwd(), "src", "lib", "i18n", "ar.ts"), "utf8");
 const TAURI_CONF = JSON.parse(
   readFileSync(join(process.cwd(), "src-tauri", "tauri.conf.json"), "utf8"),
 ) as { version: string };

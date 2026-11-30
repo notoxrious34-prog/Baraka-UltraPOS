@@ -23,7 +23,9 @@ const ROOT = process.cwd();
 const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts), "utf8");
 
 const SCREEN_SRC = readSrc("src", "features", "suppliers", "SupplierListScreen.tsx");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 const SUPPLIERS_RS = readSrc("crates", "application", "src", "use_cases", "suppliers.rs");
 const COMMANDS_RS = readSrc("crates", "commands", "src", "ipc", "suppliers.rs");
 const STORE_SRC = readSrc("src", "stores", "supplier-store.ts");

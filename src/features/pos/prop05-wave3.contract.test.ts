@@ -21,7 +21,8 @@ const OPEN_MODAL = src("components", "pos", "modals", "OpenCashSessionModal.tsx"
 const PALETTE = src("features", "pos", "QuickProductPalette.tsx");
 const CONFIG = src("features", "pos", "QuickProductsConfigModal.tsx");
 const STORE = src("stores", "quick-products-store.ts");
-const I18N = src("lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N = src("lib", "i18n", "fr.ts") + src("lib", "i18n", "ar.ts");
 
 describe("OBS-05 — catalog count never flashes a false zero (BRK-143)", () => {
   it("renders a loading label instead of 0 produits on the first read", () => {

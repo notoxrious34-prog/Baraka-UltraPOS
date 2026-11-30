@@ -19,7 +19,9 @@ const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts
 const SECTION_SRC = readSrc("src", "features", "settings", "SyncSection.tsx");
 const TAB_SRC = readSrc("src", "features", "settings", "BackupSettingsTab.tsx");
 const IPC_SYNC_SRC = readSrc("src", "lib", "ipc-sync.ts");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 const SYNC_KEYS = [
   "backups.sync.title",

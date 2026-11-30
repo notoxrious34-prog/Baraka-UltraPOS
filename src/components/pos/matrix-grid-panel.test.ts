@@ -97,7 +97,10 @@ describe("sellableUnits", () => {
 
 describe("matrix i18n wiring", () => {
   it("declares every matrix key in both dictionaries", () => {
-    const source = readFileSync(join(process.cwd(), "src", "lib", "i18n.ts"), "utf8") as string;
+    // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+    const source =
+      (readFileSync(join(process.cwd(), "src", "lib", "i18n", "fr.ts"), "utf8") as string) +
+      (readFileSync(join(process.cwd(), "src", "lib", "i18n", "ar.ts"), "utf8") as string);
     for (const key of [
       "matrix.toggle",
       "matrix.pickModel",

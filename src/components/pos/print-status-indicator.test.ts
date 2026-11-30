@@ -18,7 +18,10 @@ const component = readFileSync(
   join(ROOT, "src/components/pos/PrintStatusIndicator.tsx"),
   "utf8",
 );
-const i18n = readFileSync(join(ROOT, "src/lib/i18n.ts"), "utf8");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const i18n =
+  readFileSync(join(ROOT, "src/lib/i18n/fr.ts"), "utf8") +
+  readFileSync(join(ROOT, "src/lib/i18n/ar.ts"), "utf8");
 
 describe("PrintStatusIndicator failure surface", () => {
   it("renders a FAILED-only guidance banner with role=alert", () => {

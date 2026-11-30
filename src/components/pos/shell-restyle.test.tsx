@@ -26,7 +26,9 @@ const STORE_SRC = readSrc("src", "stores", "pos-ui-store.ts");
 const NOTICE_SRC = readSrc("src", "components", "pos", "NoticePopup.tsx");
 const OPS_SRC = readSrc("src", "components", "pos", "OperationsMenu.tsx");
 const CHECKOUT_SRC = readSrc("src", "components", "pos", "modals", "CheckoutModal.tsx");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 const ICONS = [
   "CashIcon",

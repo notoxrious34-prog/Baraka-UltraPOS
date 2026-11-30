@@ -21,7 +21,9 @@ const MODULE_SRC = readSrc("src", "features", "settings", "SettingsModule.tsx");
 const TAB_SRC = readSrc("src", "features", "settings", "UpdateCenterTab.tsx");
 const STORE_SRC = readSrc("src", "stores", "update-center-store.ts");
 const CLIENT_SRC = readSrc("src", "lib", "update-client.ts");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 const APP_SRC = readSrc("src", "App.tsx");
 
 const TAB_KEYS = [

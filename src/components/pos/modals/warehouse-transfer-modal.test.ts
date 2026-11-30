@@ -312,12 +312,14 @@ describe("depot delete pre-check (DSN-096-R presence wire)", () => {
     // Engine rejection stays the race backstop: the error line renders the
     // translated backend code (i18n carries WAREHOUSE_HAS_STOCK).
     expect(MODAL_SRC).toContain("translateBackendError(s.errorMessage, locale)");
-    const i18n = readSrc("src", "lib", "i18n.ts");
+    // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+    const i18n = readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
     expect(i18n).toContain("WAREHOUSE_HAS_STOCK");
   });
 
   it("carries the stocked guidance in FR + AR", () => {
-    const i18n = readSrc("src", "lib", "i18n.ts");
+    // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+    const i18n = readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
     const hits = i18n.match(/"wh\.stockedGuidance"/g) ?? [];
     expect(hits).toHaveLength(2);
     expect(i18n).toContain("transférez-le vers un autre dépôt");

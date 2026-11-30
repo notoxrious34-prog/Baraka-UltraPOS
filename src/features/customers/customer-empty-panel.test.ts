@@ -19,7 +19,9 @@ const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts
 
 const PANE_SRC = readSrc("src", "features", "customers", "CustomerDossierPane.tsx");
 const MODULE_SRC = readSrc("src", "features", "customers", "CustomersModule.tsx");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 describe("customers empty-selection teaching panel (TASK-DSN-054)", () => {
   it("dossier pane renders a teaching panel (not a bare hint) when detail is null", () => {

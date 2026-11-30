@@ -275,7 +275,9 @@ describe("exchange final polish (DSN-096 source pins)", () => {
       "utf8",
     ) as string;
   const i18nSrc = () =>
-    readFileSync(join(process.cwd(), "src", "lib", "i18n.ts"), "utf8") as string;
+    // PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+    (readFileSync(join(process.cwd(), "src", "lib", "i18n", "fr.ts"), "utf8") as string) +
+    (readFileSync(join(process.cwd(), "src", "lib", "i18n", "ar.ts"), "utf8") as string);
 
   it("mirrors the engine row cap and gates launch before IPC", async () => {
     const { MAX_IMPORT_ROWS_CLIENT } = await import(

@@ -25,7 +25,8 @@ const PICKER = src("features", "suppliers", "SupplierPicker.tsx");
 const LIST = src("features", "suppliers", "SupplierListScreen.tsx");
 const DISCOVERY = src("components", "pos", "ProductDiscovery.tsx");
 const CHECKLIST = src("components", "pos", "StoreSetupChecklist.tsx");
-const I18N = src("lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N = src("lib", "i18n", "fr.ts") + src("lib", "i18n", "ar.ts");
 
 describe("PROP-02 supplier picker (BRK-137)", () => {
   it("purchase forms and payment modal use the picker, never the paste field", () => {

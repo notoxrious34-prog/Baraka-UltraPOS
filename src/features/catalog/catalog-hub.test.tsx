@@ -501,7 +501,10 @@ describe("hub i18n keys", () => {
 
 describe("container wiring (source pins)", () => {
   const root = process.cwd();
-  const hubSrc = readFileSync(join(root, "src", "features", "catalog", "CatalogModule.tsx"), "utf8") as string;
+  // PROP-03/BRK-144: pure hub logic lives in ./catalog-helpers.ts now —
+  const hubSrc =
+    (readFileSync(join(root, "src", "features", "catalog", "CatalogModule.tsx"), "utf8") as string) +
+    (readFileSync(join(root, "src", "features", "catalog", "catalog-helpers.ts"), "utf8") as string);
   const modalSrc = readFileSync(
     join(root, "src", "features", "catalog", "ProductCreateModal.tsx"),
     "utf8",

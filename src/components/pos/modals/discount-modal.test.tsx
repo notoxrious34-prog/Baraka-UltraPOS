@@ -19,7 +19,9 @@ const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts
 
 const MODAL_SRC = readSrc("src", "components", "pos", "modals", "DiscountModal.tsx");
 const STORE_SRC = readSrc("src", "stores", "cart-store.ts");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 describe("discount modal per-unit surface", () => {
   it("labels the line editor per unit (not off-total)", () => {

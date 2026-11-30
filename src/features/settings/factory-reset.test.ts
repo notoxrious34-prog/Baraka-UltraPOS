@@ -39,7 +39,9 @@ const IPC_SRC = [
   "ipc-reports.ts",
   "ipc-backups.ts",
 ].map((file) => readSrc("src", "lib", file)).join("\n");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 describe("expected token derivation (store-name wire, never hardcoded)", () => {
   it("uses the trimmed store name when set", () => {

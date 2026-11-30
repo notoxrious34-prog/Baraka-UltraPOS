@@ -16,7 +16,10 @@ declare const process: { cwd(): string };
 const ROOT = process.cwd();
 const readSrc = (...parts: string[]): string => readFileSync(join(ROOT, ...parts), "utf8");
 
-const TAB_SRC = readSrc("src", "features", "settings", "PrinterSettingsTab.tsx");
+// PROP-03/BRK-144: Section/RoleGroup/PROBE maps live in ./printer-settings-sections.tsx now —
+const TAB_SRC =
+  readSrc("src", "features", "settings", "PrinterSettingsTab.tsx") +
+  readSrc("src", "features", "settings", "printer-settings-sections.tsx");
 const IPC_SRC = [
   "ipc.ts",
   "ipc-kernel.ts",
@@ -32,7 +35,9 @@ const IPC_SRC = [
   "ipc-reports.ts",
   "ipc-backups.ts",
 ].map((file) => readSrc("src", "lib", file)).join("\n");
-const I18N_SRC = readSrc("src", "lib", "i18n.ts");
+// PROP-03/BRK-144: dictionaries live in ./i18n/fr.ts + ./i18n/ar.ts now —
+const I18N_SRC =
+  readSrc("src", "lib", "i18n", "fr.ts") + readSrc("src", "lib", "i18n", "ar.ts");
 
 const MODES = ["normal", "no_codepage", "ascii_only", "font1_only"] as const;
 const LABEL_KEYS = [

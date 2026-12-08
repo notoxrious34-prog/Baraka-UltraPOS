@@ -24,7 +24,7 @@
 |---|---|---|
 | `Baraka UltraPOS_1.5.0_x64-setup.exe` | 305086467 | `3b4d660637f87fc067be06934a041ab7323ee60d831ba7d9156d43b563d02a5f` |
 | `Baraka UltraPOS_1.5.0_x64-setup.exe.sig` | 448 | `b3bc0edd3e90d311fc2114a1dcbad0a71c88ca6ba41e1c1dbbaba466edf3d3fc` |
-| `latest.json` | 758 | `b1b6a9531330b06c8464a5b5d63540c228f50cbb61c27a44427215add049a8fa` |
+| `latest.json` | 756 | `40eb18babd7790e7cb0a892284c7e2210928ffe8046b848e4978365ceec88051` |
 
 `npm run release:verify` on this tree: `G8-OK: installer + .sig +
 latest.json present` (EXIT:0). Pubkey in `tauri.conf.json` byte-matches
@@ -67,7 +67,7 @@ $env:TAURI_SIGNING_PRIVATE_KEY = Get-Content "$env:USERPROFILE\.tauri\baraka.key
 $env:CARGO_BUILD_JOBS = "2"
 npx tauri build                          # EXIT:0, .sig produced
 npm run release:verify                   # G8-OK + 3 artifact lines
-npm run release:latest -- --tag v1.5.0    # latest.json regenerated (758 bytes)
+npm run release:latest -- --tag v1.5.0    # latest.json regenerated, then again with --asset-name dotted + gh release upload --clobber
 gh release create v1.5.0 target/release/bundle/nsis/Baraka*1.5.0*.exe* target/release/bundle/latest.json --title "v1.5.0" --notes-file docs/operations/RELEASE-NOTES-v1.5.0.md
 gh release view v1.5.0                    # verify: not draft/prerelease
 ```
